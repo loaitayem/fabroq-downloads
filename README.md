@@ -1,16 +1,16 @@
 # Fabroq Downloads
 
-Official installable builds of the [Fabroq](https://fabroq.com) app. Latest release: **v0.1.2** (desktop white-screen fix — the app now renders fully).
+Official installable builds of the [Fabroq](https://fabroq.com) app. The Android and macOS builds below (December 15, 2026) use only Fabroq's own servers for AI and replace the August builds. Windows has no December build yet.
 
 | Platform | Download |
 |----------|----------|
+| Android | [APK 2026.12.227.0](https://github.com/loaitayem/fabroq-downloads/releases/download/android-latest/Fabroq-android-2026.12.227.0.apk) (Android 12+) |
+| macOS (Apple silicon) | [DMG arm64 0.1.120](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.120/Fabroq-0.1.120-arm64.dmg) |
+| macOS (Intel) | [DMG x64 0.1.120](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.120/Fabroq-0.1.120.dmg) |
 | Windows | [Installer (v0.1.2)](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.2/Fabroq.Setup.0.1.2.exe) |
-| macOS (Apple silicon) | [DMG arm64 (v0.1.2)](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.2/Fabroq-0.1.2-arm64.dmg) |
-| macOS (Intel) | [DMG x64 (v0.1.2)](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.2/Fabroq-0.1.2.dmg) |
-| Android | [APK (native node, 2026.6.2)](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.2/Fabroq-android-2026.6.2.apk) |
-| iOS | Coming soon — TestFlight / App Store |
+| iOS | Coming soon (TestFlight / App Store) |
 
-Builds are not yet code-signed: on Windows click **More info → Run anyway** if SmartScreen warns; on macOS **right-click → Open**.
+The Android APK is signed with the same Fabroq key as earlier builds, so it installs over them. The macOS app is signed with Fabroq's Developer ID but not yet notarized: the first time, right-click the app and choose **Open** (or System Settings, Privacy & Security, **Open Anyway**). On Windows, click **More info, Run anyway** if SmartScreen warns.
 
 > The web app is always available at https://fabroq.com — no install required.
 
