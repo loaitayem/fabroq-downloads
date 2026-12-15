@@ -1,4 +1,4 @@
-# Fabroq CLI (beta)
+# Fabroq CLI
 
 A coding agent for your terminal. It reads your project, proposes edits as diffs, runs commands in a sandbox and asks before it changes anything. You choose the model it talks to.
 
