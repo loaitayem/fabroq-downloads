@@ -72,6 +72,14 @@ Questions and problems: contact@fabroq.com. `/bug` writes a local report; nothin
 
 # Release notes
 
+## 0.12.1 (December 16, 2026)
+
+- Esc and Ctrl+C also end what a command, a hook or a tool server started in a session of its own. A program that cut every tie to its parent before the stop can still go on.
+- One task list, Ctrl+B or `/tasks`, for background commands, agents, loops and schedules. A task that waits for your answer comes first.
+- The answer grows on the screen while it arrives. A lost connection or a busy server is tried again up to five times, and Esc ends it.
+- Tool servers can sign in through the browser (`fabroq mcp login NAME`). There are more hook events and plugin options.
+- More keys, all changeable in `/keymap`.
+
 ## 0.9.11 (beta, December 15, 2026)
 
 First public beta of the Fabroq command line.

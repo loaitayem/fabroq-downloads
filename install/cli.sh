@@ -1,8 +1,8 @@
 #!/bin/sh
-# Fabroq command line, beta. Downloads one release, checks it, installs it for this user.
+# Fabroq command line. Downloads one release, checks it, installs it for this user.
 set -eu
-VERSION="0.9.11"
-SHA256="b91f1fcdd2be1c9bf94d380180fbc85f0d790257a3488e0b40c1216f5427a243"
+VERSION="0.12.1"
+SHA256="b0ed94aaacaa5e9ee93476fe82dec2dbf12bb4eeaaa77ccc8745ef49e89d5f9a"
 NAME="fabroq-cli-$VERSION-macos-arm64"
 URL="${FABROQ_CLI_URL:-https://github.com/loaitayem/fabroq-downloads/releases/download/cli-v$VERSION/$NAME.tar.gz}"
 TMP=$(mktemp -d)
