@@ -4,9 +4,10 @@ A coding agent for your terminal. It reads your project, proposes edits as diffs
 
 ## What you need
 
-- A Mac with Apple silicon and macOS 11 or later
+- A Mac with Apple silicon and macOS 11 or later, or Linux on x86_64 or ARM64
+- On Linux, `bubblewrap` to isolate commands, with user namespaces and overlayfs. Without isolation Fabroq says so and asks before each command.
 - An internet connection for the installation
-- A model server with an OpenAI-compatible chat API. It can run on your own computer (llama.cpp, vLLM, LM Studio, Ollama) or elsewhere. The model must support tool calls. Fabroq is built for `qwen4-35b-a3b`. It also runs with small models such as Qwen3-4B (tried with llama.cpp), which manage simple edits and often fail at larger ones.
+- A model server with an OpenAI-compatible chat API. It can run on your own computer (llama.cpp, vLLM, LM Studio, Ollama) or elsewhere. The model must support tool calls. Fabroq was designed for the model `qwen4-35b-a3b`. It also runs with small models such as Qwen3-4B (tried with llama.cpp), which manage simple edits and often fail at larger ones.
 
 ## Install
 
@@ -14,16 +15,16 @@ A coding agent for your terminal. It reads your project, proposes edits as diffs
 curl -fsSL https://raw.githubusercontent.com/loaitayem/fabroq-downloads/main/install/cli.sh | sh
 ```
 
-The script downloads one archive, checks its SHA-256 and installs into `~/.local/share/fabroq-cli` and `~/.local/bin/fabroq`. If your Mac's Python is too old, it also downloads Python for Fabroq, checked the same way. It needs no administrator rights. If another `fabroq` is already there, it stops and says so.
+The script downloads one archive, checks its SHA-256 and installs into `~/.local/share/fabroq-cli` and `~/.local/bin/fabroq`. If your computer's Python is too old, it also downloads Python for Fabroq, checked the same way. It needs no administrator rights. If another `fabroq` is already there, it stops and says so.
 
-Make the command available in this window and in every new one:
+Make the command available in this window and in every new one. On Linux, use your shell's startup file, such as `~/.bashrc`, instead of `~/.zprofile`:
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
 ```
 
-Then tell Fabroq where your model is. For a model server on this Mac, put in the address of your server and a name from its model list:
+Then tell Fabroq where your model is. For a model server on this computer, put in the address of your server and a name from its model list:
 
 ```sh
 export FABROQ_BASE_URL="http://127.0.0.1:11434/v1"
@@ -33,7 +34,7 @@ fabroq doctor
 
 `fabroq doctor` checks the setup and says what to fix. `CHECK · Sign-in` is normal: you need no Fabroq account. Now go to a project folder and run `fabroq`.
 
-For a model on another computer, use its `https://` address and give the key that server's owner issued. This is not your Fabroq account password. Type it in a hidden prompt, so that it stays out of your command history:
+For a model on another computer, use its `https://` address and give the key that server's owner issued. This is not your Fabroq account password. Type it in a hidden prompt, so that it stays out of your command history. This is for zsh; in bash the last line is `read -rsp "Key: " FABROQ_API_KEY && export FABROQ_API_KEY`:
 
 ```sh
 export FABROQ_BASE_URL="https://your-server.example/v1"
@@ -56,28 +57,56 @@ Fabroq refuses to send a key over plain `http://` to another computer. Some serv
 
 ## Safety
 
-Edits and commands ask first. Commands run in the macOS sandbox without network access and cannot write to your project. Files such as `.env` and keys are protected. Web tools ask before they connect. Sessions are stored only on your computer, in `~/.config/fabroq-cli`.
+Edits and commands ask first. Commands run isolated, in the macOS sandbox or with bubblewrap on Linux, and without network access. A command you approve can change files in your project, but not Git's internal files, `.env` or keys. Fabroq's own file tools refuse `.env` and keys too. If a command cannot be isolated, Fabroq says so before you decide. Web tools ask before they connect. Sessions are stored only on your computer, in `~/.config/fabroq-cli`.
 
 ## Your Fabroq account
 
-An account is optional; the program works with your own model without one. Fabroq accounts are in a closed beta: invited members can sign in with `fabroq login`. `fabroq usage` shows the work done on this computer; account usage and plans are not available from the command line yet.
+An account is optional. Without one, the program works with the model server you choose. Fabroq accounts are in a closed beta: invited members can sign in with `fabroq login`. `fabroq usage` shows the work done on this computer; account usage and plans are not available from the command line yet.
 
 ## Update, go back, remove
 
 - Update: run the install line again. Your sessions and settings stay.
-- Go back to the version before: `sh ~/.local/share/fabroq-cli/install.sh --rollback`. Running it again returns to the newer one.
+- Go back to the version before: `sh ~/.local/share/fabroq-cli/install.sh --rollback`. The same command also works in the other direction: run it a second time to switch to the newer version again.
 - Remove: `sh ~/.local/share/fabroq-cli/install.sh --uninstall`. Sessions and settings in `~/.config/fabroq-cli` stay until you delete them.
 
-Questions and problems: contact@fabroq.com. `/bug` writes a local report; nothing is sent.
+Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a report on your computer; nothing is sent.
 
 # Release notes
 
+Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
+
+## 0.13.8 (December 22, 2026)
+
+- Typing a word while Fabroq asks whether to run a command no longer approves that command. Before, typing `you` counted as `y`, the letter for yes, and the command ran. If the computer was slow at that moment, other words starting with `y` or `s` could also count as an answer. The words now go into the input box, where you write your tasks. If you type `y` and then pause for about half a second, it still counts as yes.
+- If you press `y` and then an arrow key right away, the `y` no longer counts. The arrow key moves to another answer, and Enter confirms it.
+- If you pause while typing during a question, the letters you typed before the pause are no longer lost. They stay in the input box.
+
+## 0.13.7 (December 22, 2026)
+
+- On macOS, a command you approve can no longer read private files in your project such as `.npmrc`, `.netrc`, `.pypirc`, `id_rsa`, `.env-prod`, `aws_credentials` or `my-secrets.json`. Before, it could not change them but could read them. `.env` itself was already closed. Linux already blocked all of these.
+- Your own source files can be affected too. On macOS, a command you approve can no longer read a project file whose name contains the word `secret`, `credential` or `private-key`, such as `src/credential-store.py`. A test that loads that file now fails. Linux already works this way. Program files inside `node_modules` and `site-packages` can still be read, even if their names contain these words.
+
+## 0.13.6 (December 22, 2026)
+
+- On macOS, a command you approve can no longer open a private file of your project, such as `.env`, through a hard link, which is a second name for the same file. This does not cover private files inside `node_modules` or `site-packages`. Linux already blocked this.
+
+## 0.13.5 (December 22, 2026)
+
+- Fabroq no longer reads or changes `.envrc`, `.pgpass` and Terraform state files (`*.tfstate`) in your project. Commands you approve cannot open them either, as long as they run in the sandbox. If you have an older version, run the install command from the top of this page again.
+- If Fabroq cannot save a message, for example because the disk is full, it tells you.
+
+## 0.13.0 to 0.13.4 (December 2026)
+
+- Linux packages for x86_64 and ARM64.
+- `python3 -m venv`, `pip install` from a local file and `npm install --offline` work in the sandbox, where commands have no network access.
+- If you close the terminal, Fabroq keeps the message you were writing and any unfinished answer. `fabroq resume` brings them back.
+
 ## 0.12.1 (December 16, 2026)
 
-- Esc and Ctrl+C also end what a command, a hook or a tool server started in a session of its own. A program that cut every tie to its parent before the stop can still go on.
-- One task list, Ctrl+B or `/tasks`, for background commands, agents, loops and schedules. A task that waits for your answer comes first.
-- The answer grows on the screen while it arrives. A lost connection or a busy server is tried again up to five times, and Esc ends it.
-- Tool servers can sign in through the browser (`fabroq mcp login NAME`). There are more hook events and plugin options.
+- Esc and Ctrl+C also stop separate background programs that a command, a hook or a tool server started. A program that fully detached itself before you pressed the key can keep running.
+- One task list, Ctrl+B or `/tasks`, for background commands, agents, loops and schedules. A task that waits for your answer is listed first.
+- The model's answer appears on the screen as it arrives. A lost connection or a busy server is tried again up to five times, and Esc ends it.
+- Tool servers can sign in through the browser (`fabroq mcp login NAME`). New hook events and plugin options were added.
 - More keys, all changeable in `/keymap`.
 
 ## 0.9.11 (beta, December 15, 2026)
