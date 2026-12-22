@@ -75,6 +75,15 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.9 (December 22, 2026)
+
+- When you quit, Fabroq tells you if background commands or `/loop` tasks are still running. You can cancel, or quit anyway. If nothing is running and you have no unsent messages, it quits right away.
+- You get the same warning before `/new`, `/fork`, `/resume`, `/cd`, `/worktree`, `/restart`, `/background`, `/archive` and `/delete`.
+- Unsent messages are saved when you quit. They come back when you resume the conversation.
+- If you clear the input box with Ctrl+C, you can press the up arrow to restore what you typed. Text that looks like a key or password is not saved.
+- Command output now uses your theme's colors. When you copy it, you get plain text.
+- When a command prints the same line three or more times in a row, Fabroq shows it once with a count. You can press Ctrl+T to open the full output. To turn this off, use `/config collapse-turn-details off`. Long output is still shortened in the conversation. To see all of it there, use `/verbose`.
+
 ## 0.13.8 (December 22, 2026)
 
 - Typing a word while Fabroq asks whether to run a command no longer approves that command. Before, typing `you` counted as `y`, the letter for yes, and the command ran. If the computer was slow at that moment, other words starting with `y` or `s` could also count as an answer. The words now go into the input box, where you write your tasks. If you type `y` and then pause for about half a second, it still counts as yes.
