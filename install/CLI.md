@@ -75,6 +75,18 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.11 (December 23, 2026)
+
+- You can now quit Fabroq and keep a background command running. If a `/bg` command is still running when you quit, Fabroq asks what to do with it. Press `k` to keep it running. This works on macOS and Linux.
+- Background commands still stop after 10 minutes by default. To set a different limit, from 1 minute to 24 hours, use `/bg --for 2h COMMAND`.
+- From any terminal, use `fabroq jobs` to list the commands you kept, `fabroq logs ID` to read the output, and `fabroq stop ID` to stop one. The next time you open Fabroq in that folder, it tells you if each command finished, failed or was stopped.
+- If you don't press `k`, your background commands stop when Fabroq closes, even if it crashes.
+- If you uninstall Fabroq, the commands you kept stop too. To be safe, Fabroq also stops them whenever you change your permission settings, unless they're read-only.
+- If you stop one of these commands, or its time limit runs out, any files it already changed stay changed. On Linux, you won't see those changes until the command stops. You'll lose them if your computer crashes, restarts or shuts down first, or if a change to your permission settings stops the command.
+- You can type `/undo command` to undo the file changes from the last command. This doesn't work for changes made after you quit Fabroq.
+- Holding down the `y` key no longer approves a command by accident. It can still happen if your keyboard is set to a long repeat delay.
+- On some Linux systems, `/worktree` took 15 seconds to start. That delay is gone.
+
 ## 0.13.9 (December 22, 2026)
 
 - When you quit, Fabroq tells you if background commands or `/loop` tasks are still running. You can cancel, or quit anyway. If nothing is running and you have no unsent messages, it quits right away.
