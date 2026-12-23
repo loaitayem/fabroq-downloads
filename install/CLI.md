@@ -75,6 +75,21 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.12 (December 23, 2026)
+
+This version fixes four security issues that could expose your private data. Please update.
+
+- `fabroq mcp serve` now follows your file permission rules. Until now, an app connected to it could read files you had set to "deny" or "ask". Now it can't read either.
+- Fabroq no longer reads `kubeconfig` files, `.keystore` and `.jks` files, or anything in a `.docker` folder. Commands you approve can't read them in your project either.
+- When Fabroq saves a conversation on your computer, it now replaces private keys with `[key hidden]`.
+- It does the same for passwords and keys on lines that start with `password =`, `secret =`, `access_token =` or `api_key =`. Fabroq won't hide the value if there's a space, a quote or `#` in its first 12 characters. Quotes around the whole value are fine. Values with fewer than 12 characters aren't hidden either.
+- Passwords in other formats, such as `password: …`, `DB_PASSWORD=…` or JSON, are still saved as plain text. That includes passwords in files Fabroq reads and in command output.
+- This update doesn't clean up conversations you saved with an earlier version.
+- If Fabroq edits a file with a password in it and you close the conversation, `/undo` may not work on that file when you open the conversation again. The edits stay in the file.
+- When you ask for a new file, such as a spreadsheet or a PDF, Fabroq won't create it if it recognizes a password or a key in the content.
+- On macOS and Linux, only your user account can open the spreadsheets, PDFs and other documents Fabroq creates.
+- Before you approve a new CSV file, Fabroq lists the cells that a spreadsheet app might run as formulas.
+
 ## 0.13.11 (December 23, 2026)
 
 - You can now quit Fabroq and keep a background command running. If a `/bg` command is still running when you quit, Fabroq asks what to do with it. Press `k` to keep it running. This works on macOS and Linux.
