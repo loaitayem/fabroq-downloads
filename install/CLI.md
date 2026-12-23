@@ -75,6 +75,35 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.14 (December 23, 2026)
+
+This version makes it harder to approve something by accident.
+
+**Approvals**
+
+- For about the first second after a permission prompt appears, you can't approve it with y or Enter. Before, you could approve something by accident if you pressed y or Enter right as the prompt appeared.
+- If you pressed y or Enter too early, wait about a second, then press Enter. If the prompt is still there, press Enter again.
+- If there's text in the input box, y alone doesn't approve anything.
+- To say no, press Esc. It works at any time. If you were typing just before the prompt appeared, n goes into the input box instead of answering the prompt. Pressing Enter twice after that can approve the command, so use Esc.
+
+**Telling Fabroq not to run commands**
+
+- If you tell Fabroq not to run any commands, it doesn't test its own work, and it tells you that it didn't. It now understands more ways of saying this, such as "Avoid running commands", "You must not run any commands" and "I don't want you to run anything". For now, this only works in English.
+- It still misses some phrases, such as "Refrain from running commands". To be safe, write "Do not run any commands".
+- If you start with a condition, as in "If CI is on, do not run tests", Fabroq doesn't test its work, even if CI is off. If the condition comes last, as in "Do not run tests if CI is on", Fabroq misses the whole request and may run tests anyway.
+- The model can still ask to run a command, and your permission settings apply as usual.
+
+**Undo**
+
+- After `/undo` or `/rewind`, Fabroq tells the model which files were restored. Before, the model could assume its edit was still there.
+
+**Passwords in saved conversations**
+
+- When Fabroq saves a conversation, it now also hides passwords and keys that come after flags such as `--password` and `--api-key`. It does the same for a password inside a JSON string, such as `{"env": "DB_PASSWORD=…"}`.
+- It can't recognize every password. For example, a password in a sentence is still saved as plain text. A password after `mysql -p` or `--token` is saved as plain text too, and so is a password after `--password` if it's in quotes. A password with no numbers can be missed too, as in `--password my-secret`.
+- If you close a conversation and open it again, `/undo` can't restore a file that contained a password Fabroq recognized. The saved conversation doesn't include that password, so Fabroq can't put it back. This can happen more often now that Fabroq recognizes more passwords.
+- This update doesn't clean up conversations you saved with an earlier version.
+
 ## 0.13.13 (December 23, 2026)
 
 This version fixes undo after a crash, hides more passwords in saved conversations and stops showing outdated message counts.
