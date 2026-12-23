@@ -75,6 +75,23 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.17 (December 23, 2026)
+
+This version keeps more passwords out of your saved conversations. It also fixes how Fabroq counts the steps in a numbered list.
+
+**Passwords in saved conversations**
+
+- Long commands are often split over several lines, with a backslash at the end of each line. If Fabroq read or edited a file with a command like that, the password in the command could be saved as plain text. Now Fabroq hides it.
+- Config files often store a command as an array, like `["docker", "login", "-p", "…"]`. In JSON files, Fabroq now hides the password in these arrays too. In YAML files, it only does that when the password comes after a flag like `--password`.
+- Fabroq now also hides passwords that come after `redis-cli --pass` or `REDISCLI_AUTH=`, and passwords in escaped JSON, like `{\"password\": \"…\"}`.
+- Fabroq still misses some passwords, like one in a normal sentence. Those are saved as plain text.
+- This update doesn't remove passwords from conversations you saved with an earlier version.
+
+**Numbered lists**
+
+- After Fabroq changes your code, it checks its work against every step you asked for. If you wrote those steps as a numbered list, it could count the numbers as extra steps. Now it doesn't.
+- Fabroq now also recognizes steps that don't end with a period. If a step has two sentences, Fabroq still counts it as two steps.
+
 ## 0.13.16 (December 23, 2026)
 
 This version starts faster, tells you why `/undo` can't restore a file, and keeps more passwords out of saved conversations.
