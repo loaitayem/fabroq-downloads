@@ -75,6 +75,39 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.13 (December 23, 2026)
+
+This version fixes undo after a crash, hides more passwords in saved conversations and stops showing outdated message counts.
+
+**Undo**
+
+- If Fabroq crashes or your computer loses power right after Fabroq changes a file, `/undo` can now restore that file. When you open the conversation again, Fabroq tells you which file it was. Fabroq doesn't save passwords it recognizes, so `/undo` can't restore a file that has one.
+- `/undo` now also deletes spreadsheets, PDFs and other documents that Fabroq created. If you've changed a document since then, Fabroq keeps it.
+
+**Passwords in saved conversations**
+
+- Fabroq now hides passwords in more formats, such as `password: …`, `DB_PASSWORD=…`, JSON and URLs.
+- It can't recognize every password. For example, these are still saved as plain text: a password in a sentence, a password after `--password` or `mysql -p`, and one with spaces but no quotes. A password in the middle of a longer JSON string is also still saved.
+- Before, an edit could replace a password in your file with `[key hidden]`. Fabroq now rejects that edit.
+- This update doesn't clean up conversations you saved with an earlier version.
+- After you close a conversation and open it again, `/undo` can't restore a file that has a password in it. `/undo` goes back one request at a time and can't skip any. It stops at the request that changed that file, so all edits from that request and from earlier ones stay in your files. You can still undo newer requests. Because Fabroq now recognizes more passwords, this happens more often than before.
+
+**Approvals and commands**
+
+- When Fabroq asks for permission, you can now press y and then Enter. Before, Enter erased the y, so nothing was approved.
+- To keep you from approving something by accident, this only works if your input box is empty and the question has been on screen for about a second. If you press y and Enter sooner than that, Fabroq tells you to wait a moment. After that, press Enter by itself to approve.
+- If you tell Fabroq not to run any commands, it no longer tests its own work either. It tells you that nothing was tested. For now, Fabroq only understands this request in English.
+
+**Cut-off replies and unsent messages**
+
+- When you open a conversation with `--plain`, Fabroq now shows any reply that was cut off and any message you hadn't sent. To send the message, type it again. If you redirect the output to a file or pipe it to another program, Fabroq doesn't show the reply or the message. It tells you to open the conversation in a terminal instead.
+- A conversation now opens even if the draft message saved with it is corrupted.
+
+**Your account**
+
+- `fabroq logout` now also works if your saved login is corrupted. Before, it failed with an error.
+- Fabroq no longer shows an old message count after your limit resets or you switch accounts.
+
 ## 0.13.12 (December 23, 2026)
 
 This version fixes four security issues that could expose your private data. Please update.
