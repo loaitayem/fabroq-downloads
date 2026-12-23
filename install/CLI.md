@@ -75,6 +75,36 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.15 (December 23, 2026)
+
+This version fixes cases where Fabroq could run a command even though you said no.
+
+**Approvals**
+
+- If you type n or no just as a permission prompt appears and then press Enter, Fabroq now takes it as no. Before, the n went to the model as a message, and pressing Enter again could run the command.
+- If you type y or yes just as the prompt appears, nothing runs yet. Wait two or three seconds, then press Enter to approve.
+- The same goes if your computer hangs for a moment right after you press y. Before, pressing Enter in that case sent the y to the model as a message.
+- If you type or send any other text while a prompt is open, the prompt switches to No. Pressing Enter after that doesn't approve anything. To approve, press y. If there's still text in the input box, delete it first.
+- Pressing Esc still means no at any time.
+
+**Telling Fabroq not to run commands**
+
+- If you tell Fabroq not to run any commands, that now overrides any permission you gave earlier. If the model wants to run a command anyway, Fabroq asks you first. With `--approve all`, Fabroq can't ask you, so it doesn't run the command. This also applies to sub-agents.
+- Fabroq now understands more ways of saying this, such as "You are not allowed to run commands". For now, this only works in English.
+- It still misses some phrases, such as "Skip the tests". To be safe, write "Do not run any commands".
+- This only applies to the message you say it in. If you still want it for your next message, say it again.
+
+**Passwords in saved conversations**
+
+- When Fabroq saves a conversation, it hides passwords that come after `--password`. Now it also does this when the password is in quotes. It also hides passwords and keys after `--token`, `--secret`, `mysql -p`, `sshpass -p` and `curl -u`. It also hides the token in an `Authorization: Bearer` header.
+- It can't recognize every password. For example, a password in a sentence is still saved as plain text. It can miss a password made only of letters and hyphens, such as `--password my-secret`. It can also miss a short key after `--token` or `--secret`, or a password in a multi-line command.
+- The text `--password your_password_here` is no longer hidden, because it's just a placeholder.
+- This update doesn't clean up conversations you saved with an earlier version.
+
+**Stopping a command**
+
+- Esc and Ctrl+C now also stop a command when Fabroq was started from a shell script with `&`. Before, they did nothing in that case.
+
 ## 0.13.14 (December 23, 2026)
 
 This version makes it harder to approve something by accident.
