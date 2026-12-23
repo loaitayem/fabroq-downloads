@@ -2,11 +2,11 @@
 # Fabroq command line. Downloads one release, checks it, installs it for this user.
 set -eu
 fail() { echo "fabroq: $1" >&2; exit 1; }
-VERSION="0.13.11"
+VERSION="0.13.12"
 case "$(uname -s):$(uname -m)" in
-  Darwin:arm64) TARGET=macos-arm64; SHA256="a9e51b7456396f2511a4f33b631cc36d537f1c4181ad65a3e8ae880ae8fdafdb" ;;
-  Linux:x86_64|Linux:amd64) TARGET=linux-x86_64; SHA256="7e318a611fd4f7b5e1157675146ee769570dc012febb7d5a7554aad3e4d2141c" ;;
-  Linux:aarch64|Linux:arm64) TARGET=linux-aarch64; SHA256="1be15c0bf097e0739f58783601c6340bbb2744ebeba68d703a93735516f29042" ;;
+  Darwin:arm64) TARGET=macos-arm64; SHA256="b4034488ec7139532cc8514d0ba0ce4a0e872f155bc464dbdc52e6a465e8a3aa" ;;
+  Linux:x86_64|Linux:amd64) TARGET=linux-x86_64; SHA256="32c1f32768efe52c9976ddd7f2a0617ab96dd72e8fd4d55ecd0dbc2cbbe8e72d" ;;
+  Linux:aarch64|Linux:arm64) TARGET=linux-aarch64; SHA256="4c700cf94ad7d433e295ea16657a90e42f42a836639cc0e5ef32067f5022694c" ;;
   # Windows will use a separate installer.
   *) fail "Fabroq CLI supports Linux on x86_64 or ARM64 and macOS on Apple silicon." ;;
 esac
