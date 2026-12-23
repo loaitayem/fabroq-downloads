@@ -75,6 +75,30 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.16 (December 23, 2026)
+
+This version starts faster, tells you why `/undo` can't restore a file, and keeps more passwords out of saved conversations.
+
+**Startup**
+
+- Fabroq now starts more than twice as fast. In our Linux test, startup took 0.1 seconds instead of 0.25.
+
+**Undo**
+
+- When Fabroq saves a conversation, it leaves out passwords. So after you close and reopen a conversation, `/undo` can't restore a file that had a password in it. Fabroq now tells you that a password is the reason. Before, it only said that the file had "unsupported file content".
+- When that happens, none of your files are changed. You can still undo the requests you made after that one, but not the ones before it.
+
+**Time zones on macOS**
+
+- Commands that Fabroq runs on macOS now use your time zone. Before, they always used UTC, and Python programs that use `ZoneInfo` could crash.
+
+**Passwords in saved conversations**
+
+- Fabroq now hides the password in `docker login -p` and `redis-cli -a` commands. This also works when a command spans multiple lines.
+- It now finds more passwords in JSON files and in connection strings, such as `host=example;password=…;port=1`.
+- It still misses some passwords, for example in a normal sentence or in certain multiline commands. Those are saved as plain text.
+- This update doesn't remove passwords from conversations you saved with an earlier version.
+
 ## 0.13.15 (December 23, 2026)
 
 This version fixes cases where Fabroq could run a command even though you said no.
