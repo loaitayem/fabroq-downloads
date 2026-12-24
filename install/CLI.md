@@ -75,6 +75,47 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.21 (December 24, 2026)
+
+On a Mac, you can now continue your conversation in a small window instead of the terminal, and go back whenever you like.
+
+This version also has clearer messages when something goes wrong. In scripts, Fabroq no longer sends your prompt if the hook that checks it fails.
+
+**A window on your Mac**
+
+- Type `/guide` to open your conversation in a small window beside the terminal. You can write there, read the answers, and click Yes or No when Fabroq asks for your approval.
+- The window and the terminal show the same conversation. You can switch between them at any time.
+- To start Fabroq with the window open, run `fabroq /guide`. To close the window, click "Back to terminal" or type `/guide off`. Your conversation goes on in the terminal.
+- A few things still need the terminal, like menus with several pages and the field for an API key.
+
+**Approvals**
+
+- If you've typed a message but not sent it, and Fabroq asks for your approval, Enter now sends the message. In 0.13.20, Enter could approve the command instead if you had paused for more than a second.
+- If your computer freezes while you're holding down Y or Enter, you no longer accidentally approve the next command too. This was rare, but it could happen in 0.13.20.
+
+**Hooks in scripts**
+
+- If you run `fabroq exec` or `fabroq -p` and the hook that checks your prompt takes too long or fails, Fabroq now stops and doesn't send your prompt. The exit code is 4. The same happens if Fabroq can't read your `hooks.toml` file. In 0.13.20, you only saw a warning.
+- Your prompt hook now also sees the text you add with `--append-system-prompt`.
+- Your tool hooks now also check the files and web pages that `/deep-research` reads.
+
+**Clearer messages**
+
+- If your model server sends nothing back, or an answer that Fabroq can't read, Fabroq now says so. If the server needs an API key, Fabroq tells you which setting to use.
+- If the end of a saved conversation is missing, or you open a damaged one by its ID, Fabroq now tells you which part can't be read.
+- If a command creates, changes or deletes a link to a file or folder in your project, Fabroq now names that link. `/undo command` can't undo these changes to links.
+- After `/undo command`, `/diff` no longer lists the changes you took back.
+
+**Other languages and emoji**
+
+- In answers, Persian words now stay whole, and so do emoji made of several parts, like family emoji. In the full-screen view, however, such an emoji still appears as separate pictures side by side.
+- In the list shown by `fabroq resume`, a long title now ends with "…" and is no longer cut in the middle of an emoji.
+
+**For scripts**
+
+- `fabroq clean` asks before it deletes old conversations. If you say No, it now ends with exit code 4.
+- When a task fails, the last line of the output from `fabroq exec --json` now has an `error` field with the reason. With `--ephemeral`, the reason stays in the `text` field, as before.
+
 ## 0.13.20 (December 24, 2026)
 
 Hooks, small programs of your own, now also run when a script uses Fabroq through `fabroq exec` or `fabroq -p`.
