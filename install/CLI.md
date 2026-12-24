@@ -61,7 +61,7 @@ Edits and commands ask first. Commands run isolated, in the macOS sandbox or wit
 
 ## Your Fabroq account
 
-You don't need a Fabroq account. Without one, Fabroq uses the AI model server whose address you set in the "Install" section above. If you already have one, sign in with `fabroq login`. Run `fabroq usage` to see how many requests and tokens you've used on this computer. If you're signed in, it also shows your plan and how much of your account's daily limits you've used. `fabroq plans` compares the plans.
+You don't need a Fabroq account. Without one, Fabroq uses the AI model server whose address you set in the "Install" section above. If you already have one, sign in with `fabroq login`. Run `fabroq usage` to see how many requests and tokens you've used on this computer. If you're signed in, it also shows your plan and how much of your account's daily limits you've used. Once you're signed in, `fabroq plans` compares the plans.
 
 ## Update, go back, remove
 
@@ -74,6 +74,35 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 # Release notes
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
+
+## 0.13.20 (December 24, 2026)
+
+Hooks, small programs of your own, now also run when a script uses Fabroq through `fabroq exec` or `fabroq -p`.
+
+Several messages are clearer too, for example when the folder you name with `-C` doesn't exist.
+
+**Hooks in scripts**
+
+- You can set up hooks: your own small programs that Fabroq runs at certain moments. For example, a hook can stop a prompt before it's sent to the AI model.
+- Until now, `fabroq exec` didn't run the hooks for prompts, and `fabroq -p` didn't run any hooks. If you use a hook to keep something private, please update Fabroq.
+- Both commands now run the hooks in your own `hooks.toml` file. Hooks from a project or a plugin still don't run in scripts. If a hook blocks your prompt, nothing is sent and Fabroq ends with exit code 4.
+- In 0.13.19, if a hook printed the name of a file, Fabroq could send that file to the AI model. This no longer happens.
+- If you pipe text from another command into `fabroq -p`, your prompt hook sees that text too.
+- Prompt hooks now also see the text you type after `fabroq review`, `/review`, `/plan`, `/side` or `/agents run`, and the text of a prompt that runs on a schedule.
+- `fabroq -p --bare` still skips your hooks. So does every command you run with `--ignore-user-config`.
+- If a hook takes too long or fails, or Fabroq can't read your `hooks.toml` file, you see a warning, but your prompt is still sent. To check the file, run `fabroq doctor`.
+
+**Clearer messages**
+
+- If the folder you choose with `-C` doesn't exist, every command that works in that folder now says so in plain words. In 0.13.19, `fabroq -p`, `fabroq doctor` and some other commands still showed a technical error.
+- If `fabroq exec` only previews a change, it now says at the end that nothing was changed, and how to apply it.
+- If the instructions file in your project, like `AGENTS.md`, is too long, Fabroq now tells you that it only uses the beginning.
+- If you mistype a `fabroq mcp` command, Fabroq now tells you what's wrong. `fabroq --help` now lists the `mcp` and `plugin` commands.
+
+**For scripts**
+
+- `fabroq doctor` now always ends with exit code 1 if you haven't set a model with `FABROQ_MODEL`. In 0.13.19, it could still end with 0 in a script.
+- `fabroq doctor --bundle` asks before it saves a report. If you say no, it now ends with exit code 4.
 
 ## 0.13.19 (December 24, 2026)
 
@@ -311,7 +340,7 @@ This version fixes four security issues that could expose your private data. Ple
 - Fabroq no longer reads or changes `.envrc`, `.pgpass` and Terraform state files (`*.tfstate`) in your project. Commands you approve cannot open them either, as long as they run in the sandbox. If you have an older version, run the install command from the top of this page again.
 - If Fabroq cannot save a message, for example because the disk is full, it tells you.
 
-## 0.13.0 to 0.13.4 (December 2026)
+## 0.13.1 to 0.13.4 (December 2026)
 
 - Linux packages for x86_64 and ARM64.
 - `python3 -m venv`, `pip install` from a local file and `npm install --offline` work in the sandbox, where commands have no network access.
