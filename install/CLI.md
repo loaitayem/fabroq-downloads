@@ -61,7 +61,7 @@ Edits and commands ask first. Commands run isolated, in the macOS sandbox or wit
 
 ## Your Fabroq account
 
-An account is optional. Without one, the program works with the model server you choose. Fabroq accounts are in a closed beta: invited members can sign in with `fabroq login`. `fabroq usage` shows the work done on this computer; account usage and plans are not available from the command line yet.
+You don't need a Fabroq account. Without one, Fabroq uses the AI model server whose address you set in the "Install" section above. If you already have one, sign in with `fabroq login`. Run `fabroq usage` to see how many requests and tokens you've used on this computer. If you're signed in, it also shows your plan and how much of your account's daily limits you've used. `fabroq plans` compares the plans.
 
 ## Update, go back, remove
 
@@ -75,6 +75,53 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
 
+## 0.13.19 (December 24, 2026)
+
+Fabroq can now read and edit text files saved by older Windows programs. `fabroq help` and `fabroq version` now work. When a task fails, Fabroq now ends with exit code 1, so your scripts can detect the failure.
+
+**Text files from older Windows programs**
+
+- Fabroq can now read and edit files that Notepad saved as "Unicode" (UTF-16).
+- It can also read and edit text files in two older encodings: Windows-1256, used for Arabic, and Windows-1252, used for Western European languages.
+- Your file keeps its encoding when Fabroq edits it, and `/undo` puts the file back exactly as it was.
+- If an edit adds a character that the file's encoding doesn't support, Fabroq leaves the file alone and tells you which character it is.
+- If a small part of a UTF-8 file is corrupted, Fabroq can still read the rest, but it won't edit the file.
+- Fabroq doesn't support other old encodings yet, like Windows-1251 (Russian) or Windows-1253 (Greek).
+- It usually refuses to open those files, but a short one might open with some wrong letters.
+
+**Adding files with `@`**
+
+- To add a file, type `@` followed by its path, like `@notes.txt`. If the path points to a folder, an Office document, a PDF or a picture, Fabroq now tells you why it can't read it. It does the same for web addresses.
+- Fabroq can now open notebooks (`.ipynb`) up to 16 MB, as long as the code and text inside are under 256 KB. Before, the whole file had to be under 256 KB.
+- If the whole notebook file is over 256 KB, Fabroq reads the code and text but skips the cell outputs, like pictures. Fabroq can't edit a notebook when the whole file is over 256 KB.
+
+**Commands you might try first**
+
+- `fabroq help`, `fabroq help exec` and `fabroq version` now work.
+- If you type a command that Fabroq doesn't have, like `fabroq update`, `fabroq models` or `fabroq whoami`, it now tells you what to use instead. Before, some of these words were sent to the AI model as a task.
+- If you type a whole sentence, Fabroq still treats it as a task. For example, `fabroq update the readme` asks Fabroq to update the readme.
+- If you use `-C` to choose a folder and that folder doesn't exist, Fabroq now says so in plain words.
+- If you mistype a command, Fabroq now suggests the right one. For example, if you type `fabroq lgin`, it asks if you meant `fabroq login`.
+
+**For scripts**
+
+- If a script or a CI job gives Fabroq a task and the task fails, Fabroq now ends with exit code 1. Before, it could end with 0, as if the task had worked.
+- `fabroq doctor` now ends with exit code 1 if no model is set up. It asks whether it may test the connection to your model server. If you say yes and the server doesn't answer, it ends with 1 too. In a script, where nobody can say yes, it skips this test.
+- With `fabroq exec --json`, the last line now also has the answer, the time it took and the tokens used.
+- If the model server doesn't answer, Fabroq tries again. In a script, it now prints one line to say so.
+
+**Slides**
+
+- Fabroq can now make PowerPoint files with text in English, Arabic or Chinese. You can ask for one of three color themes: ocean, paper or night. You can then open the file in PowerPoint and edit the slides.
+
+**Also fixed**
+
+- On a Mac, Fabroq now starts normally when you run `fabroq < /dev/tty`.
+- If the code and text in a notebook are over 256 KB, Fabroq can't open it, and now it tells you why.
+- If Fabroq won't let you sign in with your account, it now explains how to use Fabroq without one.
+
+On a Mac, we've checked that this version installs, updates and rolls back, and that you can approve or refuse a command in full-screen mode. Our other automated tests of full-screen mode have only run on Linux so far. We plan to run them on a Mac by December 26.
+
 ## 0.13.17 (December 23, 2026)
 
 This version keeps more passwords out of your saved conversations. It also fixes how Fabroq counts the steps in a numbered list.
@@ -87,7 +134,7 @@ This version keeps more passwords out of your saved conversations. It also fixes
 - Fabroq still misses some passwords, like one in a normal sentence. Those are saved as plain text.
 - This update doesn't remove passwords from conversations you saved with an earlier version.
 
-**Numbered lists**
+**Numbers in a list no longer count as extra steps**
 
 - After Fabroq changes your code, it checks its work against every step you asked for. If you wrote those steps as a numbered list, it could count the numbers as extra steps. Now it doesn't.
 - Fabroq now also recognizes steps that don't end with a period. If a step has two sentences, Fabroq still counts it as two steps.
@@ -278,6 +325,6 @@ This version fixes four security issues that could expose your private data. Ple
 - Tool servers can sign in through the browser (`fabroq mcp login NAME`). New hook events and plugin options were added.
 - More keys, all changeable in `/keymap`.
 
-## 0.9.11 (beta, December 15, 2026)
+## 0.9.11 (December 15, 2026)
 
-First public beta of the Fabroq command line.
+First public version of the Fabroq command line.
