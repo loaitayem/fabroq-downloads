@@ -118,7 +118,7 @@ function Ensure-Runtime {
   switch ($code) {
     200 { }
     401 { Die 'the runtime download was refused - you are not signed in (HTTP 401). Run: fabroq login' }
-    403 { Die "this account isn't entitled to the engine runtime yet (HTTP 403). It comes with Engine Pro: https://fabroq.com/pricing" }
+    403 { Die "this account isn't entitled to the engine runtime yet (HTTP 403). It comes with Engine Pro. To ask about Engine Pro, email contact@fabroq.com" }
     { $_ -in 404, 503 } { Die "no engine download is available for win32-$arch yet (HTTP $code). Nothing was changed." }
     default { Die "runtime download failed (HTTP $code)." }
   }

@@ -155,7 +155,7 @@ ensure_runtime() {
   case "$code" in
     200) : ;;
     401) die "the runtime download was refused — you're not signed in (HTTP 401). Run: fabroq login" ;;
-    403) die "this account isn't entitled to the engine runtime yet (HTTP 403). It comes with Engine Pro: https://fabroq.com/pricing" ;;
+    403) die "this account isn't entitled to the engine runtime yet (HTTP 403). It comes with Engine Pro. To ask about Engine Pro, email contact@fabroq.com" ;;
     404|503) die "no engine download is available for $plat-$arch yet (HTTP $code). Nothing was changed." ;;
     *)   die "runtime download failed (HTTP $code)." ;;
   esac
