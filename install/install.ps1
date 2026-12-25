@@ -77,6 +77,10 @@ Say 'Next:'
 Say "  1. $run login      # sign in to your Fabroq account"
 Say "  2. $run up         # downloads your engine runtime (once) + starts it"
 Say ''
+Say 'We haven''t turned on sign-in for this launcher yet, so the login command will fail and'
+Say 'show a message. Nothing is wrong with your computer. For now, if you have a Fabroq'
+Say 'account, you can use Fabroq in your browser at https://fabroq.com.'
+Say ''
 Say 'Your engine runs on YOUR machine. The runtime is downloaded only to your signed-in'
 Say 'account over an authenticated channel - your AI, your off switch.'
 Say ''
