@@ -55,11 +55,13 @@ On your phone (same Wi-Fi): open Fabroq → Connect → Nearby gateway, and run
 ## If the Fabroq command line app is installed too
 
 Both programs are called `fabroq`. The installer names the other one and leaves it as
-it is. Start the launcher by its full address then: `~/.fabroq/bin/fabroq`.
+it is. Start the launcher by its full address then: `~/.fabroq/bin/fabroq` (on Windows
+`fabroq.cmd` in the same folder).
 
 ## Environment overrides
 
-All scripts are idempotent and honor:
+All scripts are safe to run again. The launcher honors these; the installers read only
+`FABROQ_PREFIX` and `FABROQ_LAUNCHER_URL`.
 
 | var | default | purpose |
 |---|---|---|
@@ -67,7 +69,7 @@ All scripts are idempotent and honor:
 | `FABROQ_TOKEN` / `FABROQ_TOKEN_FILE` | `~/.fabroq/token` | account token used for the authed download |
 | `FABROQ_PREFIX` | `~/.fabroq` | install prefix (launcher + token) |
 | `FABROQ_HOST_RUNTIME_DIR` | `%LOCALAPPDATA%\Fabroq\engine-runtime` (Win) / `~/.fabroq/engine-runtime` | where the runtime is cached |
-| `FABROQ_LAUNCHER_URL` | `https://get.fabroq.com/fabroq.{sh,ps1}` | launcher source (override for testing) |
+| `FABROQ_LAUNCHER_URL` | `https://raw.githubusercontent.com/loaitayem/fabroq-downloads/main/install/fabroq.{sh,ps1}` | launcher source (override for testing) |
 
 There is **no `FABROQ_REPO`** any more: the engine is not fetched from a git repo
 — it is the authed runtime download above.
@@ -78,5 +80,5 @@ There is **no `FABROQ_REPO`** any more: the engine is not fetched from a git rep
 |---|---|---|
 | `get.fabroq.com.sh` | `https://get.fabroq.com` (and `/`) | macOS/Linux installer (drops the launcher) |
 | `install.ps1` | `https://get.fabroq.com/install.ps1` | Windows installer (drops the launcher) |
-| `fabroq.sh` | `https://get.fabroq.com/fabroq.sh` | the thin macOS/Linux launcher (no engine) |
-| `fabroq.ps1` | `https://get.fabroq.com/fabroq.ps1` | the thin Windows launcher (no engine) |
+| `fabroq.sh` | `https://raw.githubusercontent.com/loaitayem/fabroq-downloads/main/install/fabroq.sh` | the thin macOS/Linux launcher (no engine) |
+| `fabroq.ps1` | `https://raw.githubusercontent.com/loaitayem/fabroq-downloads/main/install/fabroq.ps1` | the thin Windows launcher (no engine) |

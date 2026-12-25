@@ -32,23 +32,27 @@ Say ''
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 
 # ---- fetch + install the thin launcher ------------------------------------
-$launcher = Join-Path $BinDir 'fabroq.ps1'
+# Not named fabroq.ps1: PowerShell would take that file before fabroq.cmd, and a home computer refuses script files.
+$launcher = Join-Path $BinDir 'fabroq-launcher.ps1'
+$part = "$launcher.new"
 # The command line app is also called "fabroq". Look for it before anything is written.
 $other = @(Get-Command fabroq -All -ErrorAction SilentlyContinue | Where-Object { $_.Source -and -not $_.Source.StartsWith($BinDir, [StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1 -ExpandProperty Source)
 Say 'Installing the fabroq launcher...'
 if (Test-Path $LauncherUrl) {
-  Copy-Item -Force $LauncherUrl $launcher
+  Copy-Item -Force $LauncherUrl $part
 } else {
-  try { Invoke-WebRequest -Uri $LauncherUrl -OutFile $launcher -UseBasicParsing }
-  catch { Die "could not download the launcher from $LauncherUrl" }
+  try { Invoke-WebRequest -Uri $LauncherUrl -OutFile $part -UseBasicParsing }
+  catch { Remove-Item -Force $part -ErrorAction SilentlyContinue; Die "could not download the launcher from $LauncherUrl" }
 }
+Move-Item -Force $part $launcher   # a cut download never replaces a working launcher
+Remove-Item -Force (Join-Path $BinDir 'fabroq.ps1') -ErrorAction SilentlyContinue   # the name an earlier installer used
 OK "fabroq launcher -> $launcher"
 
 # A tiny .cmd shim so `fabroq ...` works from cmd.exe / PowerShell / the Run box.
 $shim = Join-Path $BinDir 'fabroq.cmd'
 Set-Content -Path $shim -Encoding ASCII -Value @"
 @echo off
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0fabroq.ps1" %*
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0fabroq-launcher.ps1" %*
 "@
 OK "fabroq command -> $shim"
 

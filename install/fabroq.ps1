@@ -114,6 +114,7 @@ function Ensure-Runtime {
   } catch {
     if ($_.Exception.Response) { try { $code = [int]$_.Exception.Response.StatusCode } catch { $code = 0 } }
   }
+  if ($code -ne 200) { Remove-Item -Force $zip -ErrorAction SilentlyContinue }
   switch ($code) {
     200 { }
     401 { Die 'the runtime download was refused - you are not signed in (HTTP 401). Run: fabroq login' }
@@ -143,9 +144,23 @@ function Ensure-Runtime {
     if ($m) { $root = $m.Directory.FullName }
   }
   if (-not (Test-Path (Join-Path $root 'manifest.json'))) { Die 'runtime archive is missing manifest.json.' }
-  Remove-Item -Recurse -Force $RuntimeDir -ErrorAction SilentlyContinue
+  # Two starts at once: one puts its engine in place, the other uses that one. A finished engine is never replaced.
   New-Item -ItemType Directory -Force -Path (Split-Path $RuntimeDir) | Out-Null
-  Move-Item $root $RuntimeDir
+  $lock = $null; $tries = 0
+  while (-not $lock) {   # the system frees this file by itself when a start is closed or dies
+    try { $lock = New-Object System.IO.FileStream("$RuntimeDir.lock", 'OpenOrCreate', 'ReadWrite', 'None', 1, 'DeleteOnClose') }
+    catch {
+      $tries++
+      if ($tries -gt 60) { Remove-Item -Recurse -Force $zip, $tmp -ErrorAction SilentlyContinue; Die 'another start is still installing the engine. Try again in a minute.' }
+      Start-Sleep -Seconds 1
+    }
+  }
+  try {
+    if (-not (Test-Path (Join-Path $RuntimeDir 'manifest.json'))) {
+      Remove-Item -Recurse -Force $RuntimeDir -ErrorAction SilentlyContinue
+      Move-Item $root $RuntimeDir
+    }
+  } finally { $lock.Dispose() }
   Remove-Item -Recurse -Force $zip, $tmp -ErrorAction SilentlyContinue
   if (-not (Test-Path (Join-Path $RuntimeDir 'manifest.json'))) { Die 'runtime failed validation after extract.' }
   Write-Host "Engine runtime ready at $RuntimeDir"

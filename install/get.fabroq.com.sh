@@ -51,18 +51,18 @@ launcher="$BIN_DIR/fabroq"
 # The command line app is also called "fabroq". Look for it before anything is written.
 other=""
 found="$(command -v fabroq 2>/dev/null || true)"
-for candidate in "$found" "$HOME/.local/bin/fabroq"; do
+for candidate in "$found" "${HOME:-}/.local/bin/fabroq"; do
   case "$candidate" in /*) : ;; *) continue ;; esac
   if [ -z "$other" ] && [ "$candidate" != "$launcher" ] && [ -x "$candidate" ]; then other="$candidate"; fi
 done
 mkdir -p "$BIN_DIR"
 say "Installing the fabroq launcher…"
 case "$LAUNCHER_URL" in
-  file://*) cp "${LAUNCHER_URL#file://}" "$launcher" ;;
-  /*)       cp "$LAUNCHER_URL" "$launcher" ;;
-  *)        curl -fsSL "$LAUNCHER_URL" -o "$launcher" || die "could not download the launcher from $LAUNCHER_URL" ;;
+  file://*) cp "${LAUNCHER_URL#file://}" "$launcher.new" ;;
+  /*)       cp "$LAUNCHER_URL" "$launcher.new" ;;
+  *)        curl -fsSL "$LAUNCHER_URL" -o "$launcher.new" || { rm -f "$launcher.new"; die "could not download the launcher from $LAUNCHER_URL"; } ;;
 esac
-chmod +x "$launcher"
+chmod +x "$launcher.new"; mv -f "$launcher.new" "$launcher"   # a cut download never replaces a working launcher
 ok "fabroq launcher -> $launcher"
 
 # ---- PATH hint ------------------------------------------------------------
@@ -71,7 +71,7 @@ if [ -n "$other" ]; then
   say  "    It stays as it is. Start this launcher by its full address:"
   say  "    $launcher"
   say  "    Putting $BIN_DIR first on your PATH would hide the other program."
-  run="$launcher"
+  run="$launcher"; case "$run" in *" "*) run="\"$run\"" ;; esac
 else
   run="fabroq"
   case ":$PATH:" in
@@ -81,7 +81,7 @@ else
     shell="${SHELL:-}"; [ -n "$shell" ] || { [ "$PLATFORM" = macOS ] && shell=/bin/zsh; } || true
     case "$shell" in
       */zsh)  start="~/.zshrc" ;;
-      */bash) if [ "$PLATFORM" = Linux ]; then start="~/.bashrc"; elif [ -f "$HOME/.bash_profile" ]; then start="~/.bash_profile"; else start="~/.profile"; fi ;;
+      */bash) if [ "$PLATFORM" = Linux ]; then start="~/.bashrc"; elif [ -f "${HOME:-}/.bash_profile" ]; then start="~/.bash_profile"; else start="~/.profile"; fi ;;
       *)      start="~/.profile" ;;
     esac
     warn "add Fabroq to your PATH, then open a new terminal:"

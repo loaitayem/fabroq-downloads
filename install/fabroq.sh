@@ -146,10 +146,12 @@ ensure_runtime() {
   zip="$FABROQ_PREFIX/host-runtime.download.$$.zip"
   tmp="$FABROQ_PREFIX/host-runtime.tmp.$$"
   rm -rf "$zip" "$tmp"
-  trap 'rm -rf "$zip" "$tmp"' EXIT
+  lock="$RUNTIME_DIR.lock"; locked=""
+  trap 'rm -rf "$zip" "$tmp"; [ -z "$locked" ] || rmdir "$lock" 2>/dev/null || true' EXIT
+  trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM   # a cancelled download leaves nothing behind
 
   say "Downloading the Fabroq engine runtime (signed in)…"
-  code="$(signed_curl -L -w '%{http_code}' -o "$zip" "$url" || echo 000)"
+  code="$(signed_curl -L -w '%{http_code}' -o "$zip" "$url")" || code=000
   case "$code" in
     200) : ;;
     401) die "the runtime download was refused — you're not signed in (HTTP 401). Run: fabroq login" ;;
@@ -169,9 +171,17 @@ ensure_runtime() {
   mkdir -p "$tmp"; unzip -q -o "$zip" -d "$tmp"
   root="$tmp"; [ -f "$root/manifest.json" ] || root="$(dirname "$(find "$tmp" -maxdepth 2 -name manifest.json | head -n1)")"
   [ -f "$root/manifest.json" ] || die "runtime archive is missing manifest.json."
-  rm -rf "$RUNTIME_DIR"; mkdir -p "$(dirname "$RUNTIME_DIR")"; mv "$root" "$RUNTIME_DIR"
+  # Two starts at once: one puts its engine in place, the other uses that one. A finished engine is never replaced.
+  mkdir -p "$(dirname "$RUNTIME_DIR")"; tries=0
+  until mkdir "$lock" 2>/dev/null; do
+    [ ! -f "$RUNTIME_DIR/manifest.json" ] || break
+    tries=$((tries + 1)); [ "$tries" -le 60 ] || die "another start is still installing the engine. If none is running, remove the folder $lock and try again."
+    sleep 1
+  done
+  if [ ! -f "$RUNTIME_DIR/manifest.json" ]; then locked=1; rm -rf "$RUNTIME_DIR"; mv "$root" "$RUNTIME_DIR"; fi
+  rmdir "$lock" 2>/dev/null || true; locked=""
   [ -f "$RUNTIME_DIR/manifest.json" ] || die "runtime failed validation after extract."
-  rm -rf "$zip" "$tmp"; trap - EXIT
+  rm -rf "$zip" "$tmp"; trap - EXIT HUP INT TERM
   say "Engine runtime ready at $RUNTIME_DIR"
 }
 
