@@ -2,12 +2,12 @@
 # Fabroq installer — run-it-yourself gateway host.
 #   curl -fsSL https://get.fabroq.com | sh
 #
-# Installs the thin `fabroq` CLI launcher (a small, open downloader — NO engine, no moat).
+# Installs the thin `fabroq` CLI launcher (a small, open downloader — no engine inside).
 # You then sign in and `fabroq up`, which AUTHED-downloads your engine runtime from
 # api.fabroq.com (your account only) and starts the gateway + engine locally.
 #
-# Why a thin launcher instead of cloning an engine repo (FABROQ-765): the Fabroq engine is the
-# moat + the paid Engine Pro tier — it is NEVER published publicly (source OR runtime). The
+# Why a thin launcher instead of cloning an engine repo (FABROQ-765): the Fabroq engine
+# belongs to the paid Engine Pro plan and is not published (source or runtime). The
 # packaged runtime is delivered ONLY to a signed-in account over an authenticated endpoint, so
 # `curl|sh` works without ever exposing the engine. Safe to re-run. POSIX sh; macOS + Linux.
 # Windows: irm https://get.fabroq.com/install.ps1 | iex
@@ -47,8 +47,15 @@ ok "curl: $(curl --version 2>/dev/null | head -n1 | cut -d' ' -f1-2)"
 have unzip || warn "unzip not found — needed by 'fabroq up' to extract the runtime. Install it (macOS has it; Linux: apt/dnf install unzip)."
 
 # ---- fetch + install the thin launcher ------------------------------------
-mkdir -p "$BIN_DIR"
 launcher="$BIN_DIR/fabroq"
+# The command line app is also called "fabroq". Look for it before anything is written.
+other=""
+found="$(command -v fabroq 2>/dev/null || true)"
+for candidate in "$found" "$HOME/.local/bin/fabroq"; do
+  case "$candidate" in /*) : ;; *) continue ;; esac
+  if [ -z "$other" ] && [ "$candidate" != "$launcher" ] && [ -x "$candidate" ]; then other="$candidate"; fi
+done
+mkdir -p "$BIN_DIR"
 say "Installing the fabroq launcher…"
 case "$LAUNCHER_URL" in
   file://*) cp "${LAUNCHER_URL#file://}" "$launcher" ;;
@@ -59,18 +66,37 @@ chmod +x "$launcher"
 ok "fabroq launcher -> $launcher"
 
 # ---- PATH hint ------------------------------------------------------------
-case ":$PATH:" in
+if [ -n "$other" ]; then
+  warn "another program named fabroq is installed: $other"
+  say  "    It stays as it is. Start this launcher by its full address:"
+  say  "    $launcher"
+  say  "    Putting $BIN_DIR first on your PATH would hide the other program."
+  run="$launcher"
+else
+  run="fabroq"
+  case ":$PATH:" in
   *":$BIN_DIR:"*) : ;;
   *)
-    warn "add Fabroq to your PATH:"
-    say  "    echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.profile && . ~/.profile"
+    # The file that a new terminal really reads: zsh is the usual shell of a Mac, and it never reads ~/.profile.
+    shell="${SHELL:-}"; [ -n "$shell" ] || { [ "$PLATFORM" = macOS ] && shell=/bin/zsh; } || true
+    case "$shell" in
+      */zsh)  start="~/.zshrc" ;;
+      */bash) if [ "$PLATFORM" = Linux ]; then start="~/.bashrc"; elif [ -f "$HOME/.bash_profile" ]; then start="~/.bash_profile"; else start="~/.profile"; fi ;;
+      *)      start="~/.profile" ;;
+    esac
+    warn "add Fabroq to your PATH, then open a new terminal:"
+    case "$shell" in
+      */fish) say "    fish_add_path \"$BIN_DIR\"" ;;
+      *)      say "    echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> $start" ;;
+    esac
     ;;
-esac
+  esac
+fi
 
 say ""
 say "Done. Next:"
-say "  1. fabroq login      # sign in to your Fabroq account"
-say "  2. fabroq up         # downloads your engine runtime (once) + starts it"
+say "  1. $run login      # sign in to your Fabroq account"
+say "  2. $run up         # downloads your engine runtime (once) + starts it"
 say ""
 say "Your engine runs on YOUR machine. The runtime is downloaded only to your signed-in"
 say "account over an authenticated channel — your AI, your off switch."

@@ -1,12 +1,12 @@
-# Fabroq installer for Windows — run-it-yourself gateway host.
+# Fabroq installer for Windows - run-it-yourself gateway host.
 #   irm https://get.fabroq.com/install.ps1 | iex
 #
-# Installs the thin `fabroq` CLI launcher (a small, open downloader — NO engine, no moat). You
+# Installs the thin `fabroq` CLI launcher (a small, open downloader - no engine inside). You
 # then sign in and `fabroq up`, which AUTHED-downloads your engine runtime from api.fabroq.com
 # (your account only) and starts the gateway + engine locally.
 #
-# Why a thin launcher instead of cloning an engine repo (FABROQ-765): the Fabroq engine is the
-# moat + the paid Engine Pro tier — NEVER published publicly (source OR runtime). The packaged
+# Why a thin launcher instead of cloning an engine repo (FABROQ-765): the Fabroq engine
+# belongs to the paid Engine Pro plan and is not published (source or runtime). The packaged
 # runtime is delivered ONLY to a signed-in account over an authenticated endpoint, so the
 # one-liner works without ever exposing the engine. Idempotent: safe to re-run.
 $ErrorActionPreference = 'Stop'
@@ -24,7 +24,7 @@ function Warn ($m) { Write-Host "  [warn] $m" -ForegroundColor Yellow }
 function Die  ($m) { Write-Host "  [FAIL] $m" -ForegroundColor Red; exit 1 }
 
 Say ''
-Say 'Fabroq — installing the run-it-yourself launcher (Windows)'
+Say 'Fabroq - installing the run-it-yourself launcher (Windows)'
 Say ''
 
 # The engine runtime ships its OWN Python + Node (self-contained bundle), so there are NO system
@@ -33,6 +33,8 @@ New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 
 # ---- fetch + install the thin launcher ------------------------------------
 $launcher = Join-Path $BinDir 'fabroq.ps1'
+# The command line app is also called "fabroq". Look for it before anything is written.
+$other = @(Get-Command fabroq -All -ErrorAction SilentlyContinue | Where-Object { $_.Source -and -not $_.Source.StartsWith($BinDir, [StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1 -ExpandProperty Source)
 Say 'Installing the fabroq launcher...'
 if (Test-Path $LauncherUrl) {
   Copy-Item -Force $LauncherUrl $launcher
@@ -51,7 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0fabroq.ps1" %*
 OK "fabroq command -> $shim"
 
 # ---- PATH (user scope) ----------------------------------------------------
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$userPath = "$([Environment]::GetEnvironmentVariable('Path', 'User'))"   # empty text when the user has none
 if ($userPath -notlike "*$BinDir*") {
   [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ';' + $BinDir), 'User')
   Warn 'Added Fabroq to your PATH. Open a new terminal for `fabroq` to be found.'
@@ -59,11 +61,18 @@ if ($userPath -notlike "*$BinDir*") {
 
 Say ''
 OK 'Fabroq launcher is installed.'
+$run = 'fabroq'
+if ($other) {
+  $run = "& '$shim'"
+  Warn "another program named fabroq is installed: $($other[0])"
+  Say  '         It stays as it is and comes first. Start this launcher by its full address:'
+  Say  "         $run"
+}
 Say ''
 Say 'Next:'
-Say '  1. fabroq login      # sign in to your Fabroq account'
-Say '  2. fabroq up         # downloads your engine runtime (once) + starts it'
+Say "  1. $run login      # sign in to your Fabroq account"
+Say "  2. $run up         # downloads your engine runtime (once) + starts it"
 Say ''
 Say 'Your engine runs on YOUR machine. The runtime is downloaded only to your signed-in'
-Say 'account over an authenticated channel — your AI, your off switch.'
+Say 'account over an authenticated channel - your AI, your off switch.'
 Say ''

@@ -1,16 +1,16 @@
-# fabroq — the thin run-it-yourself launcher for Windows (PUBLIC shim; FABROQ-765).
+# fabroq - the thin run-it-yourself launcher for Windows (PUBLIC shim; FABROQ-765).
 #
 # This is the ENTIRE public surface of the CLI on Windows. It contains NO engine: no planner,
-# no verifier, no checker, no prompts, no secrets. It only: (1) `fabroq login` stores your
-# account token, (2) ensures the engine RUNTIME is present by AUTHED-downloading
+# no verifier, no checker, no prompts, no secrets. It only: (1) `fabroq login` signs you
+# in on the website, (2) ensures the engine RUNTIME is present by AUTHED-downloading
 # host-runtime-win32-<arch>.zip from the api using your token (verify SHA-256, extract once,
 # cache), and (3) delegates every other command to the REAL `fabroqctl` inside that runtime.
-# The engine (moat + paid Engine Pro tier) is never public — an anonymous download gets 401.
-[CmdletBinding()]
-param([Parameter(ValueFromRemainingArguments = $true)] [string[]] $Args)
+# The engine (part of the paid Engine Pro plan) is not public - an anonymous download gets 401.
+# No param block on purpose: with one, PowerShell itself takes short options such as -V and -d away.
 $ErrorActionPreference = 'Stop'
 
 $Api        = if ($env:FABROQ_API) { $env:FABROQ_API } else { 'https://api.fabroq.com' }
+$Site       = if ($env:FABROQ_SITE) { $env:FABROQ_SITE } else { 'https://fabroq.com' }
 $Prefix     = if ($env:FABROQ_PREFIX) { $env:FABROQ_PREFIX } else { Join-Path $HOME '.fabroq' }
 $RuntimeDir = if ($env:FABROQ_HOST_RUNTIME_DIR) { $env:FABROQ_HOST_RUNTIME_DIR }
               else { Join-Path (Join-Path $env:LOCALAPPDATA 'Fabroq') 'engine-runtime' }  # shared with the desktop app
@@ -27,18 +27,62 @@ function Read-Token {
   return $null
 }
 
-function Invoke-Login($rest) {
-  $tok = $env:FABROQ_TOKEN
-  for ($i = 0; $i -lt $rest.Count; $i++) { if ($rest[$i] -eq '--token' -and $i + 1 -lt $rest.Count) { $tok = $rest[$i + 1] } }
-  if (-not $tok) {
-    Write-Host "Sign in at $($Api -replace '/api$','')/account (or fabroq.com) and copy your CLI token."
-    $tok = Read-Host 'Paste your Fabroq token'
+function Send-Json($path, $body) {   # answers @{ Code; Data }; a refused request gives its code, no exception
+  $code = 0; $data = $null
+  try {
+    $r = Invoke-WebRequest -Uri "$Api$path" -Method Post -Body (ConvertTo-Json $body -Compress) -ContentType 'application/json' -UserAgent 'fabroq-cli/1.0' -TimeoutSec 20 -UseBasicParsing
+    $code = [int]$r.StatusCode
+    $data = "$($r.Content)" | ConvertFrom-Json
+  } catch {
+    if ($_.Exception.Response) { try { $code = [int]$_.Exception.Response.StatusCode } catch { $code = 0 } }
+    if ($_.ErrorDetails) { try { $data = "$($_.ErrorDetails.Message)" | ConvertFrom-Json } catch { $data = $null } }
   }
-  if (-not $tok) { Die 'no token provided. Run: fabroq login --token <your-token>' }
+  return @{ Code = $code; Data = $data }
+}
+
+function Get-DeviceSignIn {
+  # Sign in on the website: this program shows a code, you approve it there. No password is asked for here.
+  # The sign-in is needed for one download only, so the longer-lived refresh token is not kept.
+  $a = Send-Json '/api/auth/device/start' @{ client = 'fabroq-launcher' }
+  if ($a.Code -in 403, 404, 405, 501, 503) { Die 'signing in for this launcher is not open yet, so the engine cannot be downloaded today. Nothing was saved. You can use Fabroq in the browser: https://fabroq.com' }
+  if ($a.Code -notin 200, 201 -or -not $a.Data) { Die "the sign-in could not start (HTTP $($a.Code)). Nothing was saved. Try again later." }
+  $d = $a.Data
+  if ("$($d.user_code)" -cnotmatch '^[A-Z0-9-]+\z' -or "$($d.verification_uri)" -cnotmatch '^[A-Za-z0-9._~:/?#@!$&''()*+,;=%-]+\z' -or -not $d.device_code -or -not "$($d.verification_uri)".StartsWith("$Site/")) { Die 'the service sent a sign-in this launcher does not accept. Nothing was saved.' }
+  $every = 5; if ($d.interval -ge 1 -and $d.interval -le 99) { $every = [int]$d.interval }
+  $left = 600; if ($d.expires_in -ge 1 -and $d.expires_in -le 9999) { $left = [int]$d.expires_in }
+  Write-Host "Sign in on the website: $($d.verification_uri)"
+  Write-Host "Enter this code there: $($d.user_code)"
+  Write-Host 'Waiting for your approval. Ctrl+C cancels.'
+  while ($left -gt 0) {
+    Start-Sleep -Seconds $every; $left -= $every
+    $a = Send-Json '/api/auth/device/token' @{ device_code = "$($d.device_code)" }
+    if ($a.Code -in 200, 201) {
+      if (-not $a.Data.accessToken) { Die 'the service sent no sign-in. Nothing was saved.' }
+      return "$($a.Data.accessToken)"
+    }
+    if ($a.Code -eq 400 -and $a.Data) {   # the usual form of this sign-in (RFC 8628) says everything with 400 and a word
+      switch ("$($a.Data.error)") { 'authorization_pending' { $a.Code = 428 } 'slow_down' { $a.Code = 429 } 'access_denied' { $a.Code = 403 } 'expired_token' { $a.Code = 410 } }
+    }
+    if ($a.Code -eq 429) { $every += 5; continue }
+    if ($a.Code -eq 403) { Die 'the sign-in was refused on the website. Nothing was saved.' }
+    if ($a.Code -eq 410) { break }
+    if ($a.Code -ne 428 -and $a.Code -ne 0 -and $a.Code -lt 500) { Die "the sign-in could not be finished (HTTP $($a.Code)). Nothing was saved." }
+  }
+  Die 'the code ended without an approval. Run: fabroq login'
+}
+
+function Invoke-Login($rest) {
+  # `fabroq login`: sign in on the website with a code. `--token <token>` or FABROQ_TOKEN: no questions, for scripts.
+  $tok = $env:FABROQ_TOKEN
+  if ($rest.Count -gt 0 -and $rest[0] -eq '--token') {
+    if ($rest.Count -lt 2 -or -not $rest[1]) { Die 'no token given. Run: fabroq login' }
+    $tok = $rest[1]
+  }
+  if (-not $tok) { $tok = Get-DeviceSignIn }
   New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
   Set-Content -Path $TokenFile -Value $tok -NoNewline
   # Verify the token before claiming success. Works on Windows PowerShell 5.1 (Invoke-WebRequest
-  # throws on non-2xx) AND PowerShell 7 — we read the status from the thrown response either way.
+  # throws on non-2xx) AND PowerShell 7 - we read the status from the thrown response either way.
   $code = 0
   try {
     $r = Invoke-WebRequest -Uri "$Api/me" -Headers @{ Authorization = "Bearer $tok" } -UserAgent 'fabroq-cli/1.0' -UseBasicParsing
@@ -46,8 +90,8 @@ function Invoke-Login($rest) {
   } catch {
     if ($_.Exception.Response) { try { $code = [int]$_.Exception.Response.StatusCode } catch { $code = 0 } }
   }
-  if ($code -eq 200) { Write-Host "Signed in. Token saved to $TokenFile." }
-  elseif ($code -eq 401 -or $code -eq 403) { Remove-Item -Force $TokenFile; Die "the api rejected that token (HTTP $code). Get a fresh token and retry." }
+  if ($code -eq 200) { Write-Host "Signed in. Your sign-in is saved to $TokenFile." }
+  elseif ($code -eq 401 -or $code -eq 403) { Remove-Item -Force $TokenFile; Die "the service did not accept that sign-in (HTTP $code). Nothing was saved. Run: fabroq login" }
   else { Write-Host "Saved token to $TokenFile (could not verify; HTTP $code)." }
 }
 
@@ -72,17 +116,22 @@ function Ensure-Runtime {
   }
   switch ($code) {
     200 { }
-    401 { Die 'the runtime download was refused — you are not signed in (HTTP 401). Run: fabroq login' }
-    403 { Die "this account isn't entitled to the engine runtime yet (HTTP 403). Upgrade to Engine Pro, or ask to be let into the beta." }
-    404 { Die "no engine runtime is published for win32-$arch yet." }
+    401 { Die 'the runtime download was refused - you are not signed in (HTTP 401). Run: fabroq login' }
+    403 { Die "this account isn't entitled to the engine runtime yet (HTTP 403). It comes with Engine Pro: https://fabroq.com/pricing" }
+    { $_ -in 404, 503 } { Die "no engine download is available for win32-$arch yet (HTTP $code). Nothing was changed." }
     default { Die "runtime download failed (HTTP $code)." }
   }
+  # Verify the SHA-256 (the api serves the digest to the same signed-in account). No checksum, no install.
+  $expected = ''
   try {
-    $expected = ((Invoke-WebRequest -Uri $shaUrl -Headers @{ Authorization = "Bearer $tok" } -UserAgent 'fabroq-cli/1.0' -UseBasicParsing).Content -replace '[^a-fA-F0-9]','').Substring(0,64).ToLower()
-    $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
-    if ($expected -and $actual -ne $expected) { Die "runtime checksum mismatch (expected $($expected.Substring(0,8))..., got $($actual.Substring(0,8))...)." }
-    if ($expected) { Write-Host 'Checksum OK.' }
-  } catch { }
+    $sum = (Invoke-WebRequest -Uri $shaUrl -Headers @{ Authorization = "Bearer $tok" } -UserAgent 'fabroq-cli/1.0' -UseBasicParsing).Content
+    if ($sum -is [byte[]]) { $sum = [Text.Encoding]::ASCII.GetString($sum) }
+    if ("$sum" -match '(?<![a-fA-F0-9])[a-fA-F0-9]{64}(?![a-fA-F0-9])') { $expected = $Matches[0].ToLower() }
+  } catch { $expected = '' }
+  if (-not $expected) { Remove-Item -Force $zip; Die 'the checksum of the engine download could not be read, so nothing was installed. Try again later.' }
+  $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+  if ($actual -ne $expected) { Remove-Item -Force $zip; Die "runtime checksum mismatch (expected $($expected.Substring(0,8))..., got $($actual.Substring(0,8))...)." }
+  Write-Host 'Checksum OK.'
 
   Write-Host 'Installing the engine runtime...'
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
@@ -122,11 +171,12 @@ switch ($cmd) {
   { $_ -in '', '-h', '--help', 'help' } {
     Write-Host "fabroq - run your own AI."
     Write-Host ""
-    Write-Host "  fabroq login      Sign in (stores your account token)."
+    Write-Host "  fabroq login      Sign in on the website."
     Write-Host "  fabroq up         Download (once) + start the gateway + engine."
     Write-Host "  fabroq down       Stop the local gateway + engine."
     Write-Host "  fabroq status     Show gateway/engine health."
     Write-Host "  fabroq <cmd> ...  Any other command runs in the downloaded engine runtime."
   }
+  { $_ -in '--version', '-V' } { Write-Host 'Fabroq run-it-yourself launcher 1.1. The engine has its own version, shown by: fabroq status' }
   default { Ensure-Runtime; Invoke-Fabroqctl $Args }
 }

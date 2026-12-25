@@ -22,16 +22,18 @@ fabroq pair    # approve a phone that's connecting
 
 ## How it works (and why the engine stays private)
 
-The Fabroq **engine** (the planner / verifier / checker — the moat, and the paid
-**Engine Pro** tier) is **never published publicly**: not its source, not its
+The Fabroq **engine** (the planner, verifier and checker, part of the paid
+**Engine Pro** plan) is **not published**: not its source, not its
 runtime. Instead:
 
 1. `curl … | sh` installs only the thin `fabroq` launcher (this repo) — it
    contains no engine, no prompts, no secrets.
-2. `fabroq login` stores your Fabroq account token.
+2. `fabroq login` shows a code that you approve on fabroq.com. While that sign-in is
+   not open, it says so and saves nothing.
 3. `fabroq up` **authed-downloads** your engine runtime
    (`host-runtime-<platform>-<arch>.zip`) from **`api.fabroq.com/engine/runtime`**
-   using your token, verifies its SHA-256, and extracts it to a machine-local dir
+   using your token, verifies its SHA-256 (without a readable checksum nothing is
+   installed), and extracts it to a machine-local dir
    (downloaded **once**, then cached). An **anonymous** download is **rejected
    (HTTP 401)**; if the server requires entitlement, a non-entitled account gets
    **HTTP 403**.
@@ -49,6 +51,11 @@ runtime. Instead:
 
 On your phone (same Wi-Fi): open Fabroq → Connect → Nearby gateway, and run
 `fabroq pair` on the host to approve it.
+
+## If the Fabroq command line app is installed too
+
+Both programs are called `fabroq`. The installer names the other one and leaves it as
+it is. Start the launcher by its full address then: `~/.fabroq/bin/fabroq`.
 
 ## Environment overrides
 
