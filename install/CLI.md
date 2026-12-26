@@ -5,7 +5,7 @@ A coding agent for your terminal. It reads your project, proposes edits as diffs
 ## What you need
 
 - A Mac with Apple silicon and macOS 11 or later, or Linux on x86_64 or ARM64
-- On Linux, `bubblewrap` to isolate commands, with user namespaces and overlayfs. Without isolation Fabroq says so and asks before each command.
+- On Linux, `bubblewrap` to isolate commands, with user namespaces and overlayfs. Without isolation Fabroq says so and asks before each command. On Debian and Ubuntu, install it with `sudo apt install bubblewrap`, on Fedora with `sudo dnf install bubblewrap`, on Arch with `sudo pacman -S bubblewrap`.
 - An internet connection for the installation
 - A model server with an OpenAI-compatible chat API. It can run on your own computer (llama.cpp, vLLM, LM Studio, Ollama) or elsewhere. The model must support tool calls. Fabroq was designed for the model `qwen4-35b-a3b`. It also runs with small models such as Qwen3-4B (tried with llama.cpp), which manage simple edits and often fail at larger ones.
 
@@ -24,7 +24,7 @@ export PATH="$HOME/.local/bin:$PATH"
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
 ```
 
-Then tell Fabroq where your model is. For a model server on this computer, put in the address of your server and a name from its model list:
+Then tell Fabroq where your model is. For a model server on this computer, put in the address of your server and the name of one of its models. `11434` is Ollama's default port; other servers use different ports. If you don't know the model's name yet, leave `your-model-name` as it is. Then run all three lines:
 
 ```sh
 export FABROQ_BASE_URL="http://127.0.0.1:11434/v1"
@@ -32,7 +32,16 @@ export FABROQ_MODEL="your-model-name"
 fabroq doctor
 ```
 
-`fabroq doctor` checks the setup and says what to fix. `CHECK · Sign-in` is normal: you need no Fabroq account. Now go to a project folder and run `fabroq`.
+`fabroq doctor` checks the setup and says what to fix. First it asks for permission to test the sandbox, the closed-off space where Fabroq runs commands. Then it asks for permission to get the list of models from your server. Answer both with `y`, then Enter. If the name isn't right, it shows the names your server has. Run the second `export` line again with one of those names, then run `fabroq doctor` again. `PASS · Model` means that Fabroq has found your model. `CHECK · Sign-in` is normal: you need no Fabroq account. Now go to a project folder and run `fabroq`.
+
+The two `export` lines only last until you close the window. To keep them, add both, with your model's real name, to `~/.zprofile`, or on Linux to `~/.bashrc`.
+
+If Fabroq can't reach your model, check these four things:
+
+1. Is the model server running?
+2. Are the address and port in `FABROQ_BASE_URL` right? For most servers, the address ends in `/v1`.
+3. Does your server need an API key, a secret code that lets you use it? If so, set `FABROQ_API_KEY` as described below.
+4. If the server answers, check that the model's name is spelled exactly as in the list that `fabroq doctor` shows.
 
 For a model on another computer, use its `https://` address and give the key that server's owner issued. This is not your Fabroq account password. Type it in a hidden prompt, so that it stays out of your command history. This is for zsh; in bash the last line is `read -rsp "Key: " FABROQ_API_KEY && export FABROQ_API_KEY`:
 
@@ -48,7 +57,9 @@ Fabroq refuses to send a key over plain `http://` to another computer. Some serv
 
 - `fabroq` opens the full-screen program. `/help` lists every command, `?` shows the shortcuts.
 - `fabroq -p "TASK"` answers once and exits, for scripts. `--output-format json` and `--json-schema FILE` give structured answers.
-- Sessions you can name, search, resume, fork, archive and delete.
+- Press Esc to stop an answer or a command that is still running.
+- To continue later, open the same project folder in your terminal and run `fabroq --continue`. That opens your newest conversation there. `fabroq resume` shows a list, so you can choose an older one.
+- You can also name, search, copy, archive and delete conversations. In Fabroq, `/help` lists the commands for this.
 - `/worktree` and `/ship`: a separate Git copy, then commit, push and pull request, each after its own yes.
 - Skills, custom commands, hooks, sub-agents, plugins and MCP tool servers.
 - `/loop` and `/schedule` for repeated work, `/goal` for work that ends when a check passes.
@@ -65,7 +76,7 @@ You don't need a Fabroq account. Without one, Fabroq uses the AI model server wh
 
 ## Update, go back, remove
 
-- Update: run the install line again. Your sessions and settings stay.
+- Update: run `fabroq update`. Fabroq 0.13.24 and earlier versions don't have this command. To update one of them, run the command from the "Install" section above again. Your sessions and settings stay.
 - Go back to the version before: `sh ~/.local/share/fabroq-cli/install.sh --rollback`. The same command also works in the other direction: run it a second time to switch to the newer version again.
 - Remove: `sh ~/.local/share/fabroq-cli/install.sh --uninstall`. Sessions and settings in `~/.config/fabroq-cli` stay until you delete them.
 
@@ -74,6 +85,124 @@ Questions and problems: contact@fabroq.com. Inside Fabroq, `/bug` writes a repor
 # Release notes
 
 Run `fabroq --version` to see which version you have. All versions are under [Releases](https://github.com/loaitayem/fabroq-downloads/releases).
+
+## 0.13.25 (December 26, 2026)
+
+Starting with 0.13.25, you can install future updates with `fabroq update`. We've also fixed three cases where `fabroq exec` reported a failure even though the task succeeded.
+
+### Updates
+
+- `fabroq update` looks for the newest version and installs it. If you already have the newest version and none of its parts are missing or damaged, it says so and changes nothing. If Fabroq won't start, try `fabroq update`. If it finds a missing or damaged part, it installs the newest version again, even if you already have it. If `fabroq update` fails, Fabroq still won't start, or a feature isn't working, run the installer command below. After updating, close any open Fabroq sessions and start them again.
+- If the download fails or the file is damaged, Fabroq tells you why and keeps the version you have.
+- After an update, Fabroq shows you the command to go back to the version you had. If your previous installation was damaged, Fabroq may not be able to restore it.
+- Fabroq 0.13.24 and earlier versions don't have the `fabroq update` command. To get 0.13.25 from one of them, run the installer again: `curl -fsSL https://raw.githubusercontent.com/loaitayem/fabroq-downloads/main/install/cli.sh | sh`
+
+### Checks at the end of a task
+
+- If `pytest` is only installed in your project's `.venv` or `venv` folder, `fabroq exec --approve all` can now use it to check the finished work. In 0.13.24, the check couldn't use it, so `fabroq exec` ended with code 1 even when the work was right. Fabroq tells you when it skips the copy of `pytest` in that folder. It skips that copy if anything in the folder changed during the task. If a command fails, or its output suggests a failed test, Fabroq won't use that copy until a project file changes. A failed `grep` or `ls` and a program that isn't installed don't count here. Neither does an unknown option in a command that starts `pytest` directly. If a command times out and your project files haven't changed since, Fabroq won't use `pytest` from `.venv` or `venv` for its final check until that command succeeds. If that command ran `pytest` or `unittest` directly and still hasn't succeeded, Fabroq may automatically retry it once. To see which Python your virtual environment uses, check the `home` line in `.venv/pyvenv.cfg` or `venv/pyvenv.cfg`. If the path on the `home` line starts with your home folder's path (for example, `/home/alex/` or `/Users/alex/`), Fabroq may not be able to use that environment. If Fabroq still can't run `pytest` from your virtual environment, rename `.venv` to `.venv.backup` or `venv` to `venv.backup`. If a folder with that backup name already exists, use a different name. From your project folder, run `/usr/bin/python3 -m venv .venv`, then `.venv/bin/python -m pip install pytest`. The new environment doesn't include the packages from your old one, so install any other packages your project needs. For example, if your project has a `requirements.txt` file, run `.venv/bin/python -m pip install -r requirements.txt`. To go back to your old environment, delete the new `.venv` folder and give the backup folder its old name again.
+- When `fabroq exec` checks the finished work, it now gives your tests up to 120 seconds to finish. In 0.13.24, it stopped them after 12 seconds and ended with code 1, even when the work was right.
+- After the checks, the model also reviews the work. If every check passed and its answer says "PASS" together with other words, Fabroq now asks it for a verdict in one word. It doesn't ask if the answer also contains the word "FAIL" or "INCOMPLETE" in capital letters. Such an answer still counts as a failure. In 0.13.24, an answer like "PASS, the fix is correct" counted as a failure.
+
+## 0.13.24 (December 25, 2026)
+
+If you forbid Fabroq to read certain files, a command that it runs, such as `cat`, can no longer read them either. Git can still show versions that you committed earlier. It's also harder to say Yes by accident.
+
+If you use Fabroq in scripts, some commands now refuse input that they used to accept, and some exit codes have changed.
+
+### Your files and conversations
+
+- To stop Fabroq from reading a folder, type a rule like `/permissions deny file private/**`. Commands that Fabroq runs can no longer read files in that folder either. In 0.13.21, they still could.
+- If you forbid Fabroq to read a file that you committed to Git earlier, Git can still show the old version. Fabroq now tells you this when it asks you to approve `git show`.
+- A hook is a small program of your own that Fabroq runs at certain moments. A hook that guards your files now also checks the files you add to a message with `@` and the files Fabroq adds to the conversation by itself.
+- When Fabroq asks you to approve a command that replaces what is in a file, like `echo hi > b.txt`, it now names that file.
+- Fabroq now asks before it changes a file that you marked as read-only. In a script, where nobody can answer, it leaves the file as it is.
+- Fabroq now also warns you about commands like `timeout 5 rm b.txt`, which deletes `b.txt`, and `git -C app reset --hard`, which discards uncommitted changes to tracked files in the Git repository that contains `app`.
+- If Fabroq asks you to approve a file change that contains invisible characters, it now shows their codes, like `<U+202E>`.
+- If a command contains an invisible character, Fabroq doesn't run it and names the character.
+- Before `/ship` makes a Git commit, it now lists the lines that look like a key or a password.
+- When you shorten a conversation with `/compact`, Fabroq now keeps as many of your own messages word for word as there is room for.
+- If you set a conversation to read-only, it's still read-only when you continue it later. To allow changes again, type `/permissions workspace-write`.
+- If Fabroq is cut off during an answer in `--plain` mode, `fabroq --plain resume --last` now shows the part that had arrived.
+
+### Questions and approvals
+
+- If you hold down a letter key to answer a question, the held key no longer says Yes to the next question, even on a slow computer. This also means that if you say Yes with a letter like `y` and press it again for a question that opens soon after, it may only highlight Yes. In that case, wait about a second, then press Enter.
+- If you've used up your plan or your credit, Fabroq now shows the message from the service that runs your model, which may say when you can try again. It used to say only `Too many requests` or `status 402`.
+- With `--plain`, if you press Enter just as a question opens, Fabroq no longer takes it as your answer. It asks you to answer again.
+- If you've typed a message and a question is open, you now have to press the up arrow twice in a row to reach Yes. In 0.13.21, the two presses didn't have to be in a row. For example, you could look at the whole command with Ctrl+A in between.
+- After you select Yes with an arrow key, wait about a second before you press Enter. If you press it sooner, nothing is approved. That gives you time to read what you've selected.
+- If you hold down Enter, it no longer says Yes to a question that opens while you hold it, even if your keyboard repeats slowly. This also applies when you press Enter to start `fabroq`, select a conversation from `/resume`, or close the editor you opened with Ctrl+G or `/memory edit`. To say Yes with Enter, wait until the title of the question no longer asks you to pause. That usually takes 2.5 seconds after your last Enter, and longer on a very slow computer. For faster approval, press `y`, or select Yes with an arrow key, wait about a second and press Enter.
+- If a question appears within about 2.5 seconds of your last keystroke in another view, `y`, `s` and `a` only highlight your choice. Other views include the Ctrl+R search, lists and Vim's normal mode. To confirm it, wait about a second and then press Enter. That way a key you're still holding down can't say Yes.
+- Say a question is open and you send a message with Enter. If you press Enter again within about a second, the question now stays open, with No highlighted. In 0.13.21, that second Enter could count as No. To select Yes, press `y`. This only highlights Yes, so wait about a second and then press Enter. To say No, press `n`.
+- In a small window, like 30 columns by 6 rows, you can now read a question and answer it.
+- When Fabroq asks you to approve a long command and part of it is out of view, it now says so. Press Ctrl+A to see the whole command.
+- Before you say Yes to `/undo`, it now shows the lines it will change.
+- Before Fabroq asks to run a program in the background, it now warns you if the program expects you to type something, as `python3` does without a script.
+- With `--plain`, if you pause Fabroq with Ctrl+Z while it is asking you something and come back with `fg`, it now shows the question again.
+- With `--plain`, a background command that finishes no longer writes over an open question. Its output appears after you answer.
+
+### Guide window and terminal windows
+
+- When a second question replaces the first one in the guide window, you now always get a short pause to read it before you can click Yes.
+- If you open the guide window with `/guide` later in a conversation, it now shows what was said before. This also works after `fabroq resume`.
+- If you close the terminal window, Fabroq now also stops the command it is running, and everything that command started. If you quit while a `/bg` command is running and press `k` to keep it, that command keeps running.
+- If you change settings in two Fabroq windows at the same moment, both changes are now saved.
+- Fabroq now keeps to your daily request limit even when several windows send requests at the same time.
+
+### Clearer messages and other changes
+
+- `fabroq doctor` is now short: about ten lines, and what you need to do first is easy to see. `fabroq doctor --all` still shows every setting and file.
+- Fabroq now automatically finds programs such as `pytest` in your project's `.venv` or `venv` folder and asks before running them. This works if you created the environment with a version of Python installed in a system folder such as `/usr/bin`. On a Mac, it also works with the Python that Fabroq itself runs on. Fabroq doesn't use environments created with a Python installed elsewhere, such as in your home folder. The question names the program and the folder. `fabroq exec --approve all` doesn't ask and prints these names instead. For an environment in another folder of the project, activate it before you start Fabroq. When `fabroq exec` checks your work at the end of a run, it doesn't use any of these environments, even if you activated one yourself.
+- If `pytest` isn't installed, `fabroq exec` no longer calls finished work a failure when your test files use only Python's own `unittest`. Fabroq then runs the same tests with `unittest` and says that `pytest` is missing. If the files need `pytest`, or if Fabroq can't be sure that `unittest` runs all of them, `fabroq exec` still ends with code 1. A test that fails is still a failure.
+- If your model server says that the model isn't loaded, Fabroq now tells you what to do.
+- If one of your settings files has a mistake, the message says what is wrong and where. It no longer repeats words from the file, because one of them could be a password.
+- When the model changes a password in one of your files, Fabroq now hides it in the saved conversation even if the edit contains only the value, or part of it, and not the setting's name, such as `DB_PASSWORD`. In earlier versions, you could still read the password there. The same goes for API keys and access tokens. This works for the usual ways to write them in a file, such as `password: ...` or `API_KEY=...`. This update doesn't remove passwords from conversations you saved with an earlier version.
+- `/undo` can now also restore a file that contains a password after you reopen the conversation. If Fabroq can't determine the original password with certainty, `/undo` leaves everything unchanged and tells you why.
+- If the connection drops in the middle of an answer, `fabroq exec` now asks the model again.
+- If the model sends an empty answer twice in a row, Fabroq now says so clearly.
+- If the connection drops after Fabroq has changed files, it now names those files and tells you how to undo the changes.
+- If a conversation is already open somewhere else, Fabroq now tells you how you can continue.
+- If the last conversation in a folder is damaged, `fabroq exec resume --last` now says so and shows you how to open a copy of what can still be read. In 0.13.21, it continued an older conversation without telling you, or said that there was no saved conversation.
+- If you open a copy of a damaged conversation, the copy keeps the limits you had set on what Fabroq may do there.
+- If a file you add with `@` is too large or isn't text, Fabroq now names it and says that nothing was sent.
+- If Fabroq gives the model only part of a long file, it now tells you which lines.
+- If a limit stopped your message and you send it again, the model now receives it only once.
+- `fabroq config layers` now shows, for each setting, what each of your settings files says and which one counts.
+- The output of a background command no longer contains bits of color codes like `[31m`.
+- `/diff` now shows Arabic and Hebrew file names in their own letters.
+- In Arabic and Hebrew messages, the arrow keys and Delete now treat a letter and its vowel marks as one.
+- If you reinstall the version you already have, Fabroq now keeps the older version it had saved, so you can still go back to it.
+- `README.md` now has a command for Bash that you can copy, so that new terminal windows find `fabroq`.
+- The user guide, `USER-GUIDE.md`, now explains more of the commands. To see the options, run `fabroq --help`. The notes on earlier versions are together at the end of `README.md`.
+
+### Custom commands, skills and helpers
+
+- When Fabroq starts, it now names command, skill and helper files that it can't use, and says why. `fabroq exec` does this too, but `fabroq -p` doesn't.
+- A tool server is a program that gives Fabroq more tools. `fabroq mcp list` now also shows the ones you wrote into `mcp.toml` by hand.
+- `fabroq -p "/hello"` now runs your own command or skill with that name. In 0.13.21, the model only got the text `/hello`.
+
+### Settings
+
+- With `effort = "on"`, the model thinks longer and uses more of your tokens. If a project's settings file says this, Fabroq now ignores this setting until you accept that file. `/config` shows you which command to type.
+
+### Scripts: what you may have to change
+
+- If a limit you set stops `fabroq exec` or `fabroq -p`, the command now ends with exit code 3, so a script can tell why it stopped. In 0.13.21, it ended with 1.
+- `fabroq delete` and `fabroq archive` no longer take a Yes from a pipe, as in `echo y | fabroq delete ID`. If you try it, nothing changes and the exit code is 2. To delete in a script, use `fabroq delete --force ID`. To archive, you need a terminal.
+- Almost all commands that need your Yes now end with exit code 2 if nobody can answer, for example in a script. In 0.13.21, `fabroq clean`, `purge`, `queue`, `sandbox`, `features enable`, `features disable` and `doctor --bundle` ended with 4. `fabroq import` and the `fabroq mcp` and `fabroq plugin` commands that ask first ended with 1.
+- If you answer No to `fabroq stop`, it now ends with exit code 4. In 0.13.21, it ended with 0.
+- If a script starts Fabroq with `--name`, `-w` or `--add-dir`, Fabroq now stops with exit code 2, because it needs your Yes for that. In 0.13.21, it ended with 0. The exception is `fabroq exec` with `--add-dir`, which still ends with 4.
+- `fabroq -p -o FILE` now checks first whether it can save the answer. If it can't, it sends nothing to the model. The exit code is still 1.
+- If you type `fabroq sign in`, or `fabroq help` with a word that Fabroq doesn't know, Fabroq now shows an error and ends with exit code 2. In 0.13.21, it sent these words to the model.
+- `fabroq doctor` now ends with exit code 1 if `permissions.json` or `config.toml` is broken. In a script, it now skips the two checks that need your approval: the sandbox self-test and the connection to your model server. Piping in `y` doesn't change that. To run them, use `fabroq doctor` in a terminal.
+- `fabroq mcp add` now refuses a key that you type into the command, as in `--key abc123`. Put the key in an environment variable, and give Fabroq only the name of that variable, with `--env NAME`.
+- If the terminal window closes while Fabroq is running, Fabroq now always ends with exit code 129.
+- If you pipe in something that isn't UTF-8 text, the exit code is now 2 instead of 1.
+- If every step that the model tried in a script failed or was refused, `fabroq exec` now says so in one line. The exit code is still 0.
+- When you run Fabroq in a script, it now tells you if the end of a saved conversation was cut off, even with `--skip-git-repo-check`.
+- If the connection is lost after Fabroq changed files, `fabroq exec` now shows the full command to open the conversation again. The conversation then opens with permission to edit files, so you can type `/undo` to reverse those changes. If Fabroq can't determine the original password in one of those files, `/undo` leaves everything unchanged and tells you why.
+- `fabroq exec` now writes more messages to the error output (stderr), for example when a tool server isn't available. If your script treats any text there as a failure, make it check the exit code instead. If your script depends on a particular action, check the result of that action too.
+- `fabroq exec` no longer reports an error when it successfully reads a file whose name starts with a word like "Exit".
 
 ## 0.13.21 (December 24, 2026)
 
