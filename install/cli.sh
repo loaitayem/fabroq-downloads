@@ -1,16 +1,25 @@
 #!/bin/sh
-# Fabroq command line. Downloads one release, checks it, installs it for this user.
+fabroq_prepare()
+{ # Fabroq command line. Downloads one release, checks it, installs it for this user.
+# The braces make the shell read all of it before it starts: half a download of this script is an error and does nothing.
 set -eu
 fail() { echo "fabroq: $1" >&2; exit 1; }
-VERSION="0.13.25"
+VERSION="0.13.26"
 case "$(uname -s):$(uname -m)" in
-  Darwin:arm64) TARGET=macos-arm64; SHA256="c1fe0517eeaf670f419cfcb3b578bfc92be64f175787d092f76771609dd11684" ;;
-  Linux:x86_64|Linux:amd64) TARGET=linux-x86_64; SHA256="6c518c162d3a4440777df1ad0d10d2fd3f8688f4a6fb40fc6bec0e6446e01afe" ;;
-  Linux:aarch64|Linux:arm64) TARGET=linux-aarch64; SHA256="e9808746252b9e06c741563a67743640d6f9ae194e51c174c96b902d57a66a30" ;;
+  Darwin:arm64) TARGET=macos-arm64; SHA256="ce3dc6b529ccbc25d096764f5c5a23ca1d0825d508a4e4e63b86bb30f38d94cb" ;;
+  Linux:x86_64|Linux:amd64) TARGET=linux-x86_64; SHA256="ed701171067f1474bbe6cb142e739d0f1eda13c06c3c365f4e44223e4c91346a" ;;
+  Linux:aarch64|Linux:arm64) TARGET=linux-aarch64; SHA256="cf2b75d11502f248c85702ba1855e4cca889d36ed8696d361570ebe2658e05a2" ;;
   # Windows will use a separate installer.
   *) fail "Fabroq CLI supports Linux on x86_64 or ARM64 and macOS on Apple silicon." ;;
 esac
-case "${HOME:-}" in /?*) ;; *) fail "HOME must be your own home folder." ;; esac
+[ -n "${HOME:-}" ] || fail "HOME is not set. Set it to the full path of your home folder and try again. Nothing was installed."
+if [ "$HOME" = / ]; then fail "HOME is set to the root directory (/). Set it to the full path of your home folder and try again. Nothing was installed."; fi
+case "$HOME" in
+  /?*) ;;
+  /*) fail "HOME cannot be read as a full path. Set it to the full path of your home folder and try again. Nothing was installed." ;;
+  *) fail "HOME is not a full path. Set it to the full path of your home folder and try again. Nothing was installed." ;;
+esac
+if [ "$HOME" -ef / ]; then fail "HOME is set to the root directory (/). Set it to the full path of your home folder and try again. Nothing was installed."; fi
 NAME="fabroq-cli-$VERSION-$TARGET"
 URL="${FABROQ_CLI_URL:-https://github.com/loaitayem/fabroq-downloads/releases/download/cli-v$VERSION/$NAME.tar.gz}"
 no_room() { fail "cannot write in your home folder $HOME. It may be missing, the disk may be full, or you may not be allowed to write there. Nothing was installed."; }
@@ -37,4 +46,6 @@ else
 fi
 [ "${ACTUAL%% *}" = "$SHA256" ] || fail "The download does not match its checksum. Nothing was installed."
 tar -xzf "$FILE" -C "$TMP"
+}
+fabroq_prepare
 sh "$TMP/$NAME/install.sh"
