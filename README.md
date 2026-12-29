@@ -24,7 +24,7 @@ Click the Apple logo at the top left of your screen, then choose **About This Ma
 ## Does the terminal version work on my computer?
 
 - **Mac:** It works on every Mac with Apple silicon. [Which Mac do I have?](#which-mac-do-i-have) If you use Homebrew, you can install it with `brew install --cask fabroq/tap/fabroq`.
-- **Linux:** Open a terminal and run `uname -m`. If it shows `x86_64` or `aarch64`, your processor is supported. [What else you need](https://github.com/loaitayem/fabroq-downloads/blob/main/install/CLI.md#what-you-need)
+- **Linux:** Open a terminal and run `uname -m`. If it shows `x86_64` or `aarch64`, your processor is supported. If you use Homebrew, you can install it with `brew install --cask fabroq/tap/fabroq`. [What else you need](https://github.com/loaitayem/fabroq-downloads/blob/main/install/CLI.md#what-you-need)
 
 ## Before you install
 
