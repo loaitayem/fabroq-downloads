@@ -23,7 +23,7 @@ Click the Apple logo at the top left of your screen, then choose **About This Ma
 
 ## Does the terminal version work on my computer?
 
-- **Mac:** It works on every Mac with Apple silicon. [Which Mac do I have?](#which-mac-do-i-have)
+- **Mac:** It works on every Mac with Apple silicon. [Which Mac do I have?](#which-mac-do-i-have) If you use Homebrew, you can install it with `brew install --cask fabroq/tap/fabroq`.
 - **Linux:** Open a terminal and run `uname -m`. If it shows `x86_64` or `aarch64`, your processor is supported. [What else you need](https://github.com/loaitayem/fabroq-downloads/blob/main/install/CLI.md#what-you-need)
 
 ## Before you install
@@ -48,7 +48,7 @@ Click the Apple logo at the top left of your screen, then choose **About This Ma
 - **Android:** On a Pixel phone, open Settings, tap Apps, then All apps. Find Fabroq in the list, open it and tap Uninstall. On a Samsung phone, open Settings, tap Apps, choose Fabroq and tap Uninstall. On any other Android phone, look for the list of apps in Settings, open Fabroq there and tap Uninstall.
 - **Mac:** Quit Fabroq, then move it from your Applications folder to the Trash.
 - **Windows:** Open Settings, then Apps, then Installed apps. Click the three dots next to Fabroq, then Uninstall.
-- **Command line:** Open a terminal and run `sh ~/.local/share/fabroq-cli/install.sh --uninstall`. This removes the command line app but keeps its conversations and settings. To delete them too, remove the folder `.config/fabroq-cli` in your home folder.
+- **Command line:** Open a terminal. If you installed Fabroq with Homebrew, run `brew uninstall --cask fabroq`. If you used the install script, run `sh ~/.local/share/fabroq-cli/install.sh --uninstall`. Both commands remove the app but keep its conversations and settings. If you use the default location, delete `~/.config/fabroq-cli` to remove your conversations and settings too.
 
 Removing the app doesn't cancel Fabroq Pro. You can cancel at any time in your account, under Billing.
 
