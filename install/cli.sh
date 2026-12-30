@@ -4,11 +4,11 @@ fabroq_prepare()
 # The braces make the shell read all of it before it starts: half a download of this script is an error and does nothing.
 set -eu
 fail() { echo "fabroq: $1" >&2; exit 1; }
-VERSION="0.13.30"
+VERSION="0.13.31"
 case "$(uname -s):$(uname -m)" in
-  Darwin:arm64) TARGET=macos-arm64; SHA256="2377edd9472ee686c8c1f7a84b0d578ccc98d273bae73b1ea1da0616b89c16d1" ;;
-  Linux:x86_64|Linux:amd64) TARGET=linux-x86_64; SHA256="68bc00b5950521a73243ee421771262bde5898ec29e8390c7bcf0dbff27a8572" ;;
-  Linux:aarch64|Linux:arm64) TARGET=linux-aarch64; SHA256="aa37d4ff1dfc7c78ed75d30290dff607b766ec1cc233d8a7027dbbcf8c316b1a" ;;
+  Darwin:arm64) TARGET=macos-arm64; SHA256="4b83e787f0bd2c3c4f5127db6216dc35af4279cfce0efe6bc6d10e19463de80f" ;;
+  Linux:x86_64|Linux:amd64) TARGET=linux-x86_64; SHA256="49118d6e37f105d1bb327ee1565317c933ca670b30243310359cdecbeb4d8e97" ;;
+  Linux:aarch64|Linux:arm64) TARGET=linux-aarch64; SHA256="962ac0503dd797ce5dc2937cfc654783d1e5283746b3512f6be5a1bad233b8fd" ;;
   # Windows will use a separate installer.
   *) fail "Fabroq CLI supports Linux on x86_64 or ARM64 and macOS on Apple silicon." ;;
 esac
