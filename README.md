@@ -5,8 +5,8 @@ Download the official [Fabroq](https://fabroq.com) app for your device. The Andr
 | Platform | Download |
 |----------|----------|
 | Android | [APK 2026.12.227.0](https://github.com/loaitayem/fabroq-downloads/releases/download/android-latest/Fabroq-android-2026.12.227.0.apk) (Android 12+) |
-| Mac with Apple silicon ([Which Mac do I have?](#which-mac-do-i-have)) | [DMG arm64 0.1.122](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.122/Fabroq-0.1.122-arm64.dmg) |
-| Mac with an Intel processor ([Which Mac do I have?](#which-mac-do-i-have)) | [DMG x64 0.1.122](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.122/Fabroq-0.1.122.dmg) |
+| Mac with Apple silicon ([Which Mac do I have?](#which-mac-do-i-have)) | [DMG arm64 0.1.125](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.125/Fabroq-0.1.125-arm64.dmg) |
+| Mac with an Intel processor ([Which Mac do I have?](#which-mac-do-i-have)) | [DMG x64 0.1.125](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.125/Fabroq-0.1.125.dmg) |
 | Windows | [Installer (v0.1.2)](https://github.com/loaitayem/fabroq-downloads/releases/download/v0.1.2/Fabroq.Setup.0.1.2.exe) |
 | Fabroq for the terminal ([Does it work on my computer?](#does-the-terminal-version-work-on-my-computer)) | To install the newest version, run this command in your terminal: `curl -fsSL https://raw.githubusercontent.com/loaitayem/fabroq-downloads/main/install/cli.sh \| sh` |
 | iOS | Coming soon (TestFlight / App Store) |
@@ -19,7 +19,7 @@ The command line version of Fabroq helps you write and change code in your termi
 
 ## Which Mac do I have?
 
-Click the Apple logo at the top left of your screen, then choose **About This Mac**. If the window shows a line called Chip, download the version for Apple silicon. If it shows a line called Processor, download the version for Intel.
+Click the Apple logo at the top left of your screen, then choose **About This Mac**. If the window shows a line called Chip, download the Mac app for Apple silicon. If it shows a line called Processor, download the Mac app for Intel. On a Mac, the terminal version works only with Apple silicon. If you use Homebrew, you can install the Mac app with `brew install --cask fabroq/tap/fabroq-app`. Homebrew picks the right file for your Mac.
 
 ## Does the terminal version work on my computer?
 
@@ -46,7 +46,7 @@ Click the Apple logo at the top left of your screen, then choose **About This Ma
 ## Remove Fabroq
 
 - **Android:** On a Pixel phone, open Settings, tap Apps, then All apps. Find Fabroq in the list, open it and tap Uninstall. On a Samsung phone, open Settings, tap Apps, choose Fabroq and tap Uninstall. On any other Android phone, look for the list of apps in Settings, open Fabroq there and tap Uninstall.
-- **Mac:** Quit Fabroq, then move it from your Applications folder to the Trash.
+- **Mac:** Quit Fabroq, then move it from your Applications folder to the Trash. If you installed it with Homebrew, run `brew uninstall --cask fabroq-app` instead.
 - **Windows:** Open Settings, then Apps, then Installed apps. Click the three dots next to Fabroq, then Uninstall.
 - **Command line:** Open a terminal. If you installed Fabroq with Homebrew, run `brew uninstall --cask fabroq`. If you used the install script, run `sh ~/.local/share/fabroq-cli/install.sh --uninstall`. Both commands remove the app but keep its conversations and settings. If you use the default location, delete `~/.config/fabroq-cli` to remove your conversations and settings too.
 
