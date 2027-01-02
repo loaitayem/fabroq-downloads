@@ -8,6 +8,7 @@
 # The engine (part of the paid Engine Pro plan) is not public - an anonymous download gets 401.
 # No param block on purpose: with one, PowerShell itself takes short options such as -V and -d away.
 $ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
 $Api        = if ($env:FABROQ_API) { $env:FABROQ_API } else { 'https://api.fabroq.com' }
 $Site       = if ($env:FABROQ_SITE) { $env:FABROQ_SITE } else { 'https://fabroq.com' }
@@ -25,6 +26,37 @@ function Read-Token {
   if ($env:FABROQ_TOKEN) { return $env:FABROQ_TOKEN }
   if (Test-Path $TokenFile) { return (Get-Content -Raw $TokenFile).Trim() }
   return $null
+}
+
+function Protect-TokenFile($path) {
+  try {
+    $acct = if ($env:USERDOMAIN) { "$($env:USERDOMAIN)\$($env:USERNAME)" } else { $env:USERNAME }
+    & icacls $path /inheritance:r /grant:r "${acct}:(F)" 'SYSTEM:(F)' 'Administrators:(F)' | Out-Null
+  } catch { }
+}
+
+function Expand-ZipSafely($zipPath, $destDir) {
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $fullDest = [IO.Path]::GetFullPath($destDir)
+  if (-not $fullDest.EndsWith([IO.Path]::DirectorySeparatorChar)) { $fullDest += [IO.Path]::DirectorySeparatorChar }
+  $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
+  try {
+    foreach ($entry in $archive.Entries) {
+      $target = [IO.Path]::GetFullPath((Join-Path $destDir $entry.FullName))
+      if (-not $target.StartsWith($fullDest, [StringComparison]::OrdinalIgnoreCase)) {
+        Die "runtime archive contains unsafe path entry: $($entry.FullName)"
+      }
+      if ([string]::IsNullOrEmpty($entry.Name)) {
+        New-Item -ItemType Directory -Force -Path $target | Out-Null
+      } else {
+        $parent = Split-Path -Parent $target
+        if ($parent) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+      }
+    }
+  } finally {
+    $archive.Dispose()
+  }
 }
 
 function Send-Json($path, $body) {   # answers @{ Code; Data }; a refused request gives its code, no exception
@@ -79,8 +111,10 @@ function Invoke-Login($rest) {
     $tok = $rest[1]
   }
   if (-not $tok) { $tok = Get-DeviceSignIn }
+  if ($tok -notmatch '^[A-Za-z0-9._~+/=-]+$') { Die 'that sign-in has signs a sign-in cannot have. Nothing was saved. Run: fabroq login' }
   New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
   Set-Content -Path $TokenFile -Value $tok -NoNewline
+  Protect-TokenFile $TokenFile
   # Verify the token before claiming success. Works on Windows PowerShell 5.1 (Invoke-WebRequest
   # throws on non-2xx) AND PowerShell 7 - we read the status from the thrown response either way.
   $code = 0
@@ -136,8 +170,7 @@ function Ensure-Runtime {
 
   Write-Host 'Installing the engine runtime...'
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+  Expand-ZipSafely $zip $tmp
   $root = $tmp
   if (-not (Test-Path (Join-Path $root 'manifest.json'))) {
     $m = Get-ChildItem -Path $tmp -Recurse -Depth 2 -Filter manifest.json | Select-Object -First 1
